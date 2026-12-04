@@ -1,14 +1,69 @@
 # SimpleWorkout_Site
 
-> [!IMPORTANT]
-> **Branche `test-claude-code` : test personnel de Claude Code, pas une remise scolaire.**
-> Cette branche sert à essayer Claude Code sur le projet. Elle n'est **pas** une remise
-> du cours 420-5H6-MO et ne doit pas être fusionnée dans `main`. Les remises officielles
-> restent sur `main` et sur les branches et étiquettes `projet-chapitre-XX`, qui n'ont pas été modifiées.
-
 Application de suivi d'entraînement faite avec Laravel 12 dans Docker (PHP 8.2, Apache, MySQL 8.4) :
 splits → jours → exercices, séances avec séries enregistrées, historique et progression,
 workouts publics à sauvegarder ou copier, et administration des comptes.
+
+## Réalisé avec Claude Code
+
+> [!NOTE]
+> Une grande partie de l'application a été réalisée avec **Claude Code** (assistant de
+> programmation IA d'Anthropic), sur la branche `test-claude-code`, puis fusionnée dans `main`.
+
+### Travaux du cours : faits sans Claude Code
+
+**Tous les travaux remis dans le cadre du cours 420-5H6-MO ont été faits sans Claude Code.**
+Les projets des chapitres 1 à 9, conservés sur les branches et étiquettes `projet-chapitre-XX`,
+ont été réalisés entièrement par moi. Ces branches et étiquettes n'ont pas été modifiées.
+
+Claude Code a été utilisé **après coup, en dehors du cours**, sur la branche `test-claude-code` :
+un essai personnel entre les sessions de cours pour terminer l'application, fusionné ensuite
+dans `main`.
+
+### Pourquoi
+
+Je voulais terminer l'application rapidement et qu'elle soit **100 % fonctionnelle** avant
+de passer à une étape de tests plus poussée et à un déploiement plus complet.
+
+### Ce qui a été fait avec Claude Code
+
+- **Visuel** : thème sombre sportif (`public/css/app.css` réécrit), mise en page responsive
+  avec menu mobile, logo SVG et favicon, icônes Lucide, police Barlow Condensed,
+  composants Blade (`champ`, `carte-split`, `icon`, `logo`, `etat-vide`, `bouton-sauvegarde`…),
+  toutes les vues refaites, pages d'erreur 403 et 404.
+- **Fonctionnalités** :
+    - jours et exercices d'un workout : création, modification, suppression, réordonnancement ;
+    - workout actif et « workout du jour » à l'accueil ;
+    - workouts privés / publics, sauvegarde et copie d'un workout ;
+    - séance avec séries enregistrées, historique et progression par exercice ;
+    - Mon compte modifiable et supprimable ;
+    - administration complète des comptes (remplace l'ancienne page en lecture seule).
+- **Base de données** : 3 migrations (`is_public` sur les workouts, charge et repos des
+  exercices, table `saved_workouts`), nouvelles relations dans les modèles, factories
+  et seeder réaliste avec six semaines d'historique.
+- **Sécurité et autorisation** : `WorkoutSplitPolicy` réécrite (propriétaire, public/privé,
+  responsable), nouvelles FormRequests, routes réorganisées (`routes/web.php`).
+- **Traductions** : interface fr / en mise à jour, messages de validation en français.
+- **Tests** : tests automatisés de `tests/` (voir la section [Tests](#tests)).
+- **Documentation** : ce README et la page `/recits` (récits marqués complétés).
+
+### Ce qui a été retiré
+
+- Le téléversement d'un fichier programme JSON (chapitre 8), sa route
+  `DELETE /workout-splits/{id}/programme` et son script `public/js/fichier.js`.
+  Un ancien fichier encore présent est supprimé avec son workout.
+  Les fichiers de démo du chapitre 8 (`docs/demo/`) sont gardés, mais ne sont plus utilisés.
+- L'ancien `AdministrationController` (remplacé par `Admin/UserController`).
+- Le `APP_LOCALE=en` en double dans `.env.example`.
+
+### Après la fusion, sur un poste déjà installé
+
+```powershell
+docker compose exec app php artisan migrate
+```
+
+Applique les 3 nouvelles migrations (les données existantes sont gardées). Sur une base jetable,
+`migrate:fresh --seed` donne les nouvelles données de démo.
 
 ## Prérequis
 
@@ -20,7 +75,6 @@ workouts publics à sauvegarder ou copier, et administration des comptes.
 ```powershell
 git clone https://github.com/loicAubinL/SimpleWorkout_Site.git
 cd SimpleWorkout_Site
-git switch test-claude-code
 Copy-Item .env.example .env
 ```
 
@@ -78,9 +132,21 @@ Après le seeder (mot de passe : `password`) :
 docker compose exec app php artisan test
 ```
 
-39 tests Feature (SQLite en mémoire, aucune donnée MySQL touchée) : inscription avec reCAPTCHA simulé,
-connexion, CRUD des workouts, jours et exercices, policies (403), workouts privés et publics,
-sauvegardes et copie, séances et progression, Mon compte, administration et ses garde-fous.
+39 tests (38 Feature, 1 Unit), sur SQLite en mémoire, sans toucher aux données MySQL.
+
+**Ces tests ont été écrits par Claude Code.** Ils couvrent le comportement serveur :
+
+| Fichier | Ce qui est testé |
+| --- | --- |
+| `AuthTest` | Inscription avec reCAPTCHA (valide et refusé), rôle non modifiable à l'inscription, connexion et déconnexion, redirection du visiteur |
+| `WorkoutTest` | CRUD de ses workouts, validation, un seul workout actif, 403 pour un autre membre, workout privé invisible, page publique et recherche, valeurs échappées, recherche JSON |
+| `JourExerciceTest` | CRUD des jours et des exercices, validation, aucun accès pour un autre membre |
+| `SauvegardeCopieTest` | Sauvegarder / retirer, refus pour le workout privé d'un autre, workout redevenu privé retiré des sauvegardes, copie complète, privée et modifiable |
+| `SeanceTest` | Workout du jour, enregistrer et supprimer une série, validation, avancement du cycle, aucun accès aux séances et séries d'un autre, historique et progression |
+| `CompteAdminTest` | Modifier son profil et son mot de passe, supprimer son compte, administration interdite aux membres, CRUD des comptes, garde-fous du responsable, gestion des workouts de tous |
+
+Ils ne remplacent pas la phase de tests prévue ensuite : il n'y a pas encore de tests dans le
+navigateur ou sur mobile, pas de tests de charge, et le code généré n'a pas été relu en détail.
 
 ## Arrêter et redémarrer
 
