@@ -44,15 +44,30 @@ de passer à une étape de tests plus poussée et à un déploiement plus comple
 - **Sécurité et autorisation** : `WorkoutSplitPolicy` réécrite (propriétaire, public/privé,
   responsable), nouvelles FormRequests, routes réorganisées (`routes/web.php`).
 - **Traductions** : interface fr / en mise à jour, messages de validation en français.
-- **Tests** : tests automatisés de `tests/` (voir la section [Tests](#tests)).
+- **Tests** : tests automatisés, gardés seulement sur la branche `test-claude-code`
+  (voir la section [Tests](#tests)).
 - **Documentation** : ce README et la page `/recits` (récits marqués complétés).
+
+### Programme JSON du chapitre 8 : restauré et amélioré
+
+Le téléversement d'un fichier programme JSON (mon travail du chapitre 8) avait d'abord été retiré
+sur la branche. Il a été **restauré à partir de mon code de `main`** (même validation : `.json`,
+512 Ko max, contenu JSON valide ; nom de fichier aléatoire ; nettoyage du fichier si l'écriture
+en base échoue ; l'ancien fichier supprimé au remplacement ; route `DELETE /workout-splits/{id}/programme`),
+puis amélioré avec Claude Code :
+
+- zone de dépôt (clic ou glisser-déposer) dans le formulaire du workout ;
+- résumé lisible du programme sur la fiche (jours, jours de repos, « 4 × 6-8, RIR 2 ») ;
+  un JSON d'une autre structure reste affiché formaté, dans un bloc repliable ;
+- bouton **« Importer dans ce workout »** (propriétaire ou responsable) : crée les jours et
+  exercices du fichier en une transaction (`app/Support/ProgrammeJson.php`) ; un format non
+  reconnu est refusé sans rien créer ;
+- la copie d'un workout n'emporte pas le fichier (supprimer la copie ne touche pas l'original).
+
+Les fichiers de `docs/demo/` suivent ce format (`programme-invalide.json` sert à tester le refus).
 
 ### Ce qui a été retiré
 
-- Le téléversement d'un fichier programme JSON (chapitre 8), sa route
-  `DELETE /workout-splits/{id}/programme` et son script `public/js/fichier.js`.
-  Un ancien fichier encore présent est supprimé avec son workout.
-  Les fichiers de démo du chapitre 8 (`docs/demo/`) sont gardés, mais ne sont plus utilisés.
 - L'ancien `AdministrationController` (remplacé par `Admin/UserController`).
 - Le `APP_LOCALE=en` en double dans `.env.example`.
 
@@ -88,9 +103,11 @@ docker compose up --build -d
 docker compose exec app composer install
 docker compose exec app php artisan key:generate
 docker compose exec app php artisan migrate --seed
+docker compose exec app php artisan storage:link
 ```
 
 > `key:generate` seulement à la première installation.
+> `storage:link` rend accessibles les fichiers programme JSON téléversés.
 > Aucun build front-end n'est nécessaire : le CSS (`public/css/app.css`), la police et les icônes sont servis tels quels.
 
 ### Migrations et données de démonstration
@@ -132,9 +149,13 @@ Après le seeder (mot de passe : `password`) :
 docker compose exec app php artisan test
 ```
 
-39 tests (38 Feature, 1 Unit), sur SQLite en mémoire, sans toucher aux données MySQL.
+> [!IMPORTANT]
+> **Les tests écrits par Claude Code ne sont pas dans `main`.** Ils restent seulement sur la branche
+> `test-claude-code`. Les tests du chapitre 10 (tests et intégration continue) sont faits par moi,
+> sans Claude Code, directement sur `main`.
 
-**Ces tests ont été écrits par Claude Code.** Ils couvrent le comportement serveur :
+Sur la branche `test-claude-code` : 50 tests (49 Feature, 1 Unit), sur SQLite en mémoire, sans toucher
+aux données MySQL. Ils couvrent le comportement serveur :
 
 | Fichier | Ce qui est testé |
 | --- | --- |
@@ -144,6 +165,7 @@ docker compose exec app php artisan test
 | `SauvegardeCopieTest` | Sauvegarder / retirer, refus pour le workout privé d'un autre, workout redevenu privé retiré des sauvegardes, copie complète, privée et modifiable |
 | `SeanceTest` | Workout du jour, enregistrer et supprimer une série, validation, avancement du cycle, aucun accès aux séances et séries d'un autre, historique et progression |
 | `CompteAdminTest` | Modifier son profil et son mot de passe, supprimer son compte, administration interdite aux membres, CRUD des comptes, garde-fous du responsable, gestion des workouts de tous |
+| `ProgrammeTest` | Téléverser, remplacer et retirer le fichier JSON, refus d'un JSON invalide ou d'un `.txt`, 403 pour un autre membre, copie sans fichier, import des jours et exercices (positions, refus d'un format non reconnu ou sans fichier) |
 
 Ils ne remplacent pas la phase de tests prévue ensuite : il n'y a pas encore de tests dans le
 navigateur ou sur mobile, pas de tests de charge, et le code généré n'a pas été relu en détail.
@@ -179,7 +201,8 @@ Puis : `docker compose exec app php artisan config:clear`
     - **sauvegarder / retirer** un workout public (le sien ou celui d'un autre), et le **copier** dans ses workouts pour le modifier ;
     - **séance** : enregistrer ses séries, puis « Terminer » fait passer le cycle au jour suivant ;
     - **historique** des séances et **progression** par exercice (meilleure charge, volume, 1RM estimé, graphique) ;
-    - **Mon compte** : modifier son nom, son courriel et son mot de passe, ou supprimer son compte.
+    - **Mon compte** : modifier son nom, son courriel et son mot de passe, ou supprimer son compte ;
+    - **programme JSON** : joindre un fichier à un workout, voir son résumé et l'importer en jours et exercices.
 - **Responsable** : en plus, `/administration` : consulter, créer, modifier (rôle compris) et supprimer
   tous les comptes ; consulter, modifier et supprimer leurs workouts, jours et exercices ; créer un workout pour un compte.
   Garde-fous : impossible de supprimer son propre compte depuis l'administration ou de retirer le dernier responsable.
@@ -200,6 +223,7 @@ valeurs échappées par Blade.
 | POST        | `/deconnexion`                                | Déconnexion                              | Connecté                |
 | resource    | `/workout-splits`                             | CRUD des workouts (détail : policy view) | Connecté / propriétaire |
 | PATCH       | `/workout-splits/{id}/activer`                | Définir comme actif                      | Propriétaire            |
+| POST/DELETE | `/workout-splits/{id}/programme/importer`, `/workout-splits/{id}/programme` | Importer le programme JSON, retirer le fichier | Propriétaire |
 | POST        | `/workout-splits/{id}/copier`                 | Copier dans mes workouts                 | Connecté (policy copy)  |
 | POST/DELETE | `/workout-splits/{id}/sauvegarde`             | Sauvegarder / retirer                    | Connecté (policy save)  |
 | GET         | `/sauvegardes`                                | Mes workouts sauvegardés                 | Connecté                |
