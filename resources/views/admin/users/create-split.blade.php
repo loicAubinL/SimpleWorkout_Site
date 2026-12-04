@@ -13,6 +13,6 @@
 </div>
 
 <form method="post" action="{{ route('admin.users.splits.store', $compte) }}" class="formulaire carte">
-    @include('workout-splits._form', ['split' => null])
+    @include('workout-splits._form', ['split' => null, 'sansFichier' => true])
 </form>
 @endsection

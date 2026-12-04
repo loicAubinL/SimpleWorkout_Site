@@ -11,7 +11,7 @@
     </div>
 </div>
 
-<form method="post" action="{{ route('workout-splits.store') }}" class="formulaire carte">
+<form method="post" action="{{ route('workout-splits.store') }}" class="formulaire carte" enctype="multipart/form-data">
     @include('workout-splits._form', ['split' => null])
 </form>
 @endsection

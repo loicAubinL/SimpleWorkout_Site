@@ -1615,3 +1615,69 @@ figure {
 .tableau-conteneur {
     position: relative;
 }
+
+/* --------------------------------------------------
+   Fichier programme JSON (téléversement + aperçu)
+-------------------------------------------------- */
+.champ-fichier {
+    position: relative;
+}
+
+/* L'input recouvre la zone (invisible) : clic et glisser-déposer natifs, focus montré sur la zone. */
+.champ-fichier input[type="file"] {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+}
+
+.zone-depot {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 1.25rem 1rem;
+    border: 2px dashed var(--bordure);
+    border-radius: var(--rayon-petit);
+    background: var(--surface-2);
+    color: var(--texte-2);
+    text-align: center;
+}
+
+.champ-fichier:hover .zone-depot,
+.champ-fichier input[type="file"]:focus-visible + .zone-depot {
+    border-color: var(--accent);
+}
+
+.champ-fichier input[type="file"]:focus-visible + .zone-depot {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+.nom-fichier {
+    color: var(--texte);
+    font-size: 0.875rem;
+    overflow-wrap: anywhere;
+}
+
+.fichier-actuel {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+}
+
+.apercu-json {
+    margin: 0.75rem 0 0;
+    padding: 1rem;
+    max-height: 24rem;
+    overflow: auto;
+    border: 1px solid var(--bordure);
+    border-radius: var(--rayon-petit);
+    background: var(--surface-2);
+    color: var(--texte-2);
+    font-family: var(--police-chiffres);
+    font-size: 0.825rem;
+}

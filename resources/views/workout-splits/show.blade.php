@@ -101,7 +101,63 @@
 </div>
 @endif
 
-<div class="section-titre">
+{{-- Programme JSON : caché aux visiteurs s'il n'y a pas de fichier ; invitation discrète pour qui peut modifier. --}}
+@if ($split->program_path)
+<div class="section-titre section">
+    <h2>{{ __('interface.program') }}</h2>
+</div>
+@error('import')
+<p class="message message-alerte" role="alert"><x-icon name="x" /><span>{{ $message }}</span></p>
+@enderror
+<div class="carte pile">
+    @if ($programme)
+    <p>
+        <strong>{{ $programme['nom'] ?? $split->name }}</strong>
+        <span class="texte-discret">· {{ trans_choice('interface.program_days', count($programme['jours']), ['count' => count($programme['jours'])]) }}</span>
+    </p>
+    <ul class="liste">
+        @foreach ($programme['jours'] as $jour)
+        <li>
+            <div class="principal">
+                <span class="titre">{{ $jour['nom'] }}</span>
+                @if ($jour['repos'])
+                <span class="badge"><x-icon name="moon" :size="13" /> {{ __('interface.rest_day') }}</span>
+                @endif
+                @foreach ($jour['exercices'] as $exo)
+                <p class="texte-discret petit">{{ $exo['nom'] }} — {{ $exo['series'] }} × {{ $exo['repetitions'] }}{{ $exo['rir'] !== null ? ', RIR ' . $exo['rir'] : '' }}</p>
+                @endforeach
+            </div>
+        </li>
+        @endforeach
+    </ul>
+    @elseif ($apercu)
+    <details>
+        <summary>{{ __('interface.program_raw') }}</summary>
+        <pre class="apercu-json">{{ $apercu }}</pre>
+    </details>
+    @endif
+    <div class="actions">
+        @if ($programme && $peutModifier)
+        <form method="post" action="{{ route('workout-splits.program.import', $split) }}"
+            data-confirm="{{ __('interface.confirm_import') }}" onsubmit="return confirm(this.dataset.confirm)">
+            @csrf
+            <button type="submit" class="bouton bouton-petit"><x-icon name="plus" :size="16" /> {{ __('interface.import_program') }}</button>
+        </form>
+        @endif
+        <a href="{{ Storage::disk('public')->url($split->program_path) }}" download class="bouton bouton-secondaire bouton-petit">
+            {{ __('interface.download_program') }}
+        </a>
+    </div>
+</div>
+@elseif ($peutModifier)
+<p class="texte-discret petit">
+    {{ __('interface.no_program') }}
+    <a href="{{ route('workout-splits.edit', $split) }}">{{ __('interface.add_program') }}</a>
+</p>
+@endif
+
+{{-- .section : espace au-dessus pour ne pas coller « Ajouter un jour » à la carte du programme. --}}
+<div class="section-titre section">
     <h2>{{ __('interface.days') }}</h2>
     @if ($peutModifier)
     <a href="{{ route('workout-splits.days.create', $split) }}" class="bouton bouton-petit"><x-icon name="plus" :size="16" /> {{ __('interface.add_day') }}</a>

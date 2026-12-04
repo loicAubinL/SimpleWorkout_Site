@@ -121,7 +121,8 @@ class UserController extends Controller
 
     public function storeSplit(EnregistrerWorkoutSplitRequest $request, User $user): RedirectResponse
     {
-        $donnees = $request->validated();
+        // Le fichier programme n'est pas géré à la création par le responsable (il passe par « Modifier »).
+        $donnees = $request->safe()->except('program');
 
         $split = DB::transaction(function () use ($user, $donnees) {
             if ($donnees['is_active']) {

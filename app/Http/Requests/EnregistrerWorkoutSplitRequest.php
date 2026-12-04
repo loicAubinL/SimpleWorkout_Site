@@ -27,11 +27,28 @@ class EnregistrerWorkoutSplitRequest extends FormRequest
             'description' => ['nullable', 'string', 'max:1000'],
             'is_active' => ['boolean'],
             'is_public' => ['boolean'],
+            // Fichier programme JSON optionnel (chapitre 8) : 512 Ko max, contenu JSON valide.
+            'program' => [
+                'nullable',
+                'file',
+                'extensions:json',
+                'mimetypes:application/json,text/plain',
+                'max:512',
+                function (string $attribute, mixed $value, \Closure $fail) {
+                    json_decode(file_get_contents($value->getRealPath()));
+                    if (json_last_error() !== JSON_ERROR_NONE) {
+                        $fail(__('interface.invalid_json'));
+                    }
+                },
+            ],
         ];
     }
 
     public function attributes(): array
     {
-        return ['description' => __('interface.description')];
+        return [
+            'description' => __('interface.description'),
+            'program' => __('interface.program_file'),
+        ];
     }
 }

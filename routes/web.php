@@ -70,6 +70,14 @@ Route::middleware('auth')->group(function () {
     Route::patch('/workout-splits/{workoutSplit}/activer', [WorkoutSplitController::class, 'activate'])
         ->name('workout-splits.activate');
 
+    // Retire le fichier programme JSON d'un workout.
+    Route::delete('/workout-splits/{workoutSplit}/programme', [WorkoutSplitController::class, 'destroyProgram'])
+        ->name('workout-splits.program.destroy');
+
+    // Importe le programme JSON joint comme jours et exercices du workout.
+    Route::post('/workout-splits/{workoutSplit}/programme/importer', [WorkoutSplitController::class, 'importProgram'])
+        ->name('workout-splits.program.import');
+
     Route::resource('workout-splits.days', WorkoutDayController::class)
         ->shallow()
         ->only(['create', 'store', 'edit', 'update', 'destroy']);
