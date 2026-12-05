@@ -5,4 +5,11 @@ use Illuminate\Support\Facades\Route;
 
 Route::apiResource('workout-splits', WorkoutSplitController::class)
     ->names('api.workout-splits')
-    ->only(['index', 'show']);
+    ->only(['index', 'show'])
+    ->middleware('throttle:60,1');
+
+Route::middleware(['auth:sanctum', 'throttle:60,1'])->group(function () {
+    Route::apiResource('workout-splits', WorkoutSplitController::class)
+        ->names('api.workout-splits')
+        ->only(['store', 'update', 'destroy']);
+});
