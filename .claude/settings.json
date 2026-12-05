@@ -1,5 +1,9 @@
 {
     "permissions": {
+        "allow": [
+            "Bash(docker compose exec app php artisan test)",
+            "Bash(docker compose exec app php artisan test *)"
+        ],
         "deny": [
             "Read(./.env)",
             "Read(./secrets/**)",
@@ -7,11 +11,15 @@
             "Bash(cat secrets/*)",
             "Bash(git push *)"
         ],
-        "ask": ["Bash(docker *)", "Bash(git commit *)"]
+        "ask": ["Bash(git commit *)"]
     },
     "sandbox": {
         "enabled": true,
         "allowUnsandboxedCommands": false,
+        "excludedCommands": [
+            "docker compose exec app php artisan test",
+            "docker compose exec app php artisan test *"
+        ],
         "filesystem": {
             "denyRead": ["./.env", "./secrets"]
         }
