@@ -1,0 +1,19 @@
+{
+    "permissions": {
+        "deny": [
+            "Read(./.env)",
+            "Read(./secrets/**)",
+            "Bash(cat .env*)",
+            "Bash(cat secrets/*)",
+            "Bash(git push *)"
+        ],
+        "ask": ["Bash(docker *)", "Bash(git commit *)"]
+    },
+    "sandbox": {
+        "enabled": true,
+        "allowUnsandboxedCommands": false,
+        "filesystem": {
+            "denyRead": ["./.env", "./secrets"]
+        }
+    }
+}
