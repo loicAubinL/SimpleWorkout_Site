@@ -7,6 +7,8 @@ use Illuminate\Http\Request;
 use App\Http\Resources\WorkoutSplitResource;
 use App\Models\WorkoutSplit;
 use App\Http\Requests\EnregistrerWorkoutSplitApiRequest;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Storage;
 
 class WorkoutSplitController extends Controller
 {
@@ -37,19 +39,24 @@ class WorkoutSplitController extends Controller
             ->setStatusCode(201);
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, string $id)
+    public function update(EnregistrerWorkoutSplitApiRequest $request, WorkoutSplit $workoutSplit): WorkoutSplitResource
     {
-        //
+        $workoutSplit->update($request->validated());
+
+        return new WorkoutSplitResource($workoutSplit->load('user:id,name'));
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
+    public function destroy(WorkoutSplit $workoutSplit)
     {
-        //
+        Gate::authorize('delete', $workoutSplit);
+        $ancienFichier = $workoutSplit->program_path;
+
+        $workoutSplit->delete();
+
+        if ($ancienFichier) {
+            Storage::disk('public')->delete($ancienFichier);
+        }
+
+        return response()->noContent();
     }
 }
