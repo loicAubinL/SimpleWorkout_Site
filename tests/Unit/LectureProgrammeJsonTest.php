@@ -136,4 +136,32 @@ class LectureProgrammeJsonTest extends TestCase
 
         $this->assertNull($programme);
     }
+
+    public function test_des_series_a_1_et_a_20_sont_acceptees(): void
+    {
+
+        // Préparer
+
+        $json = json_encode([
+            'jours' => [
+                [
+                    'nom' => 'Upper',
+                    'exercices' => [
+                        ['nom' => 'Squat', 'series' => 1, 'repetitions' => '6-8'],
+                        ['nom' => 'Développé couché', 'series' => 20, 'repetitions' => '6-8'],
+                    ],
+                ],
+            ],
+        ]);
+
+        // Agir
+
+        $programme = ProgrammeJson::lire($json);
+
+        // Vérifier
+
+        $this->assertCount(2, $programme['jours'][0]['exercices']);
+        $this->assertSame(1, $programme['jours'][0]['exercices'][0]['series']);
+        $this->assertSame(20, $programme['jours'][0]['exercices'][1]['series']);
+    }
 }
