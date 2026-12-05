@@ -15,5 +15,10 @@
         "filesystem": {
             "denyRead": ["./.env", "./secrets"]
         }
+    },
+
+    "enabledPlugins": {
+        "ponytail@ponytail": false,
+        "egm@egm": false
     }
 }
