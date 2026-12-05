@@ -2,6 +2,13 @@
 
 use App\Http\Controllers\Api\WorkoutSplitController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Api\SessionTokenController;
+
+Route::post('login', [SessionTokenController::class, 'store'])
+    ->middleware('throttle:6,1');
+
+Route::post('logout', [SessionTokenController::class, 'destroy'])
+    ->middleware('auth:sanctum');
 
 Route::apiResource('workout-splits', WorkoutSplitController::class)
     ->names('api.workout-splits')
