@@ -63,4 +63,9 @@ class WorkoutSplitPolicy
     {
         return $workoutSplit->user_id === $user->id;
     }
+
+    public function create(User $user): bool
+    {
+        return in_array($user->role, [User::ROLE_MEMBER, User::ROLE_MANAGER], true);
+    }
 }

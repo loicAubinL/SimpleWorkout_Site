@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Http\Resources\WorkoutSplitResource;
 use App\Models\WorkoutSplit;
+use App\Http\Requests\EnregistrerWorkoutSplitApiRequest;
 
 class WorkoutSplitController extends Controller
 {
@@ -27,12 +28,13 @@ class WorkoutSplitController extends Controller
         return new WorkoutSplitResource($workoutSplit->load('user:id,name'));
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)
+    public function store(EnregistrerWorkoutSplitApiRequest $request)
     {
-        //
+        $workoutSplit = $request->user()->workoutSplits()->create($request->validated());
+
+        return (new WorkoutSplitResource($workoutSplit->load('user:id,name')))
+            ->response()
+            ->setStatusCode(201);
     }
 
     /**
