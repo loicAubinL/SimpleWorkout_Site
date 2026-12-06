@@ -13,7 +13,8 @@ abstract class TestCase extends BaseTestCase
     {
         parent::setUp();
 
-        Http::preventingStrayRequests();
+        // Bloque tout appel HTTP réel non simulé par Http::fake() (notes 10.8).
+        Http::preventStrayRequests();
         Notification::fake();
         Storage::fake('public');
     }
