@@ -32,7 +32,9 @@ onMounted(() => loadWorkouts());
                 Les données viennent de l'API, affichées par Vue.
             </p>
         </div>
-        <a href="/workouts-publics" class="bouton bouton-petit bouton-fantome"
+        <a
+            href="/workouts-publics"
+            class="bouton bouton-petit bouton-secondaire lien-version"
             >Version classique</a
         >
     </div>
