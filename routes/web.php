@@ -142,6 +142,3 @@ Route::middleware(['auth', EnsureManager::class])
 Route::view('/app/{path?}', 'spa')
     ->where('path', '.*')
     ->name('spa');
-Route::view('/app/{path?}', 'spa')
-    ->where('path', '.*')
-    ->name('spa');

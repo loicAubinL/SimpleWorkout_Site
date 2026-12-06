@@ -1,91 +1,21 @@
 # SimpleWorkout_Site
 
-Application de suivi d'entraînement faite avec Laravel 12 dans Docker (PHP 8.2, Apache, MySQL 8.4) :
-splits → jours → exercices, séances avec séries enregistrées, historique et progression,
-workouts publics à sauvegarder ou copier, et administration des comptes.
+Application Laravel 12 de gestion de programmes d'entraînement : workouts (splits), jours, exercices,
+séances avec séries enregistrées, historique, workouts publics et administration des comptes.
+Projet du cours 420-5H6-MO (Collège Montmorency).
+En local, l'application tourne dans Docker Compose (PHP 8.2, Apache, MySQL 8.4). Elle expose une API REST
+protégée par Sanctum et une interface Vue sur `/app`.
+En production : https://simpleworkout.onrender.com
 
-## Réalisé avec Claude Code
+## Prérequis et installation
 
-> [!NOTE]
-> Une grande partie de l'application a été réalisée avec **Claude Code** (assistant de
-> programmation IA d'Anthropic), sur la branche `test-claude-code`, puis fusionnée dans `main`.
-
-### Travaux du cours : faits sans Claude Code
-
-**Tous les travaux remis dans le cadre du cours 420-5H6-MO ont été faits sans Claude Code.**
-Les projets des chapitres 1 à 9, conservés sur les branches et étiquettes `projet-chapitre-XX`,
-ont été réalisés entièrement par moi. Ces branches et étiquettes n'ont pas été modifiées.
-
-Claude Code a été utilisé **après coup, en dehors du cours**, sur la branche `test-claude-code` :
-un essai personnel entre les sessions de cours pour terminer l'application, fusionné ensuite
-dans `main`.
-
-### Pourquoi
-
-Je voulais terminer l'application rapidement et qu'elle soit **100 % fonctionnelle** avant
-de passer à une étape de tests plus poussée et à un déploiement plus complet.
-
-### Ce qui a été fait avec Claude Code
-
-- **Visuel** : thème sombre sportif (`public/css/app.css` réécrit), mise en page responsive
-  avec menu mobile, logo SVG et favicon, icônes Lucide, police Barlow Condensed,
-  composants Blade (`champ`, `carte-split`, `icon`, `logo`, `etat-vide`, `bouton-sauvegarde`…),
-  toutes les vues refaites, pages d'erreur 403 et 404.
-- **Fonctionnalités** :
-    - jours et exercices d'un workout : création, modification, suppression, réordonnancement ;
-    - workout actif et « workout du jour » à l'accueil ;
-    - workouts privés / publics, sauvegarde et copie d'un workout ;
-    - séance avec séries enregistrées, historique et progression par exercice ;
-    - Mon compte modifiable et supprimable ;
-    - administration complète des comptes (remplace l'ancienne page en lecture seule).
-- **Base de données** : 3 migrations (`is_public` sur les workouts, charge et repos des
-  exercices, table `saved_workouts`), nouvelles relations dans les modèles, factories
-  et seeder réaliste avec six semaines d'historique.
-- **Sécurité et autorisation** : `WorkoutSplitPolicy` réécrite (propriétaire, public/privé,
-  responsable), nouvelles FormRequests, routes réorganisées (`routes/web.php`).
-- **Traductions** : interface fr / en mise à jour, messages de validation en français.
-- **Tests** : tests automatisés, gardés seulement sur la branche `test-claude-code`
-  (voir la section [Tests](#tests)).
-- **Documentation** : ce README et la page `/recits` (récits marqués complétés).
-
-### Programme JSON du chapitre 8 : restauré et amélioré
-
-Le téléversement d'un fichier programme JSON (mon travail du chapitre 8) avait d'abord été retiré
-sur la branche. Il a été **restauré à partir de mon code de `main`** (même validation : `.json`,
-512 Ko max, contenu JSON valide ; nom de fichier aléatoire ; nettoyage du fichier si l'écriture
-en base échoue ; l'ancien fichier supprimé au remplacement ; route `DELETE /workout-splits/{id}/programme`),
-puis amélioré avec Claude Code :
-
-- zone de dépôt (clic ou glisser-déposer) dans le formulaire du workout ;
-- résumé lisible du programme sur la fiche (jours, jours de repos, « 4 × 6-8, RIR 2 ») ;
-  un JSON d'une autre structure reste affiché formaté, dans un bloc repliable ;
-- bouton **« Importer dans ce workout »** (propriétaire ou responsable) : crée les jours et
-  exercices du fichier en une transaction (`app/Support/ProgrammeJson.php`) ; un format non
-  reconnu est refusé sans rien créer ;
-- la copie d'un workout n'emporte pas le fichier (supprimer la copie ne touche pas l'original).
-
-Les fichiers de `docs/demo/` suivent ce format (`programme-invalide.json` sert à tester le refus).
-
-### Ce qui a été retiré
-
-- L'ancien `AdministrationController` (remplacé par `Admin/UserController`).
-- Le `APP_LOCALE=en` en double dans `.env.example`.
-
-### Après la fusion, sur un poste déjà installé
-
-```powershell
-docker compose exec app php artisan migrate
-```
-
-Applique les 3 nouvelles migrations (les données existantes sont gardées). Sur une base jetable,
-`migrate:fresh --seed` donne les nouvelles données de démo.
-
-## Prérequis
+Prérequis :
 
 - Git
 - Docker Desktop (démarré)
+- Sous Windows : WSL2
 
-## Installation sur un nouveau poste
+### Installation sur un nouveau poste
 
 ```powershell
 git clone https://github.com/loicAubinL/SimpleWorkout_Site.git
@@ -108,7 +38,28 @@ docker compose exec app php artisan storage:link
 
 > `key:generate` seulement à la première installation.
 > `storage:link` rend accessibles les fichiers programme JSON téléversés.
-> Aucun build front-end n'est nécessaire : le CSS (`public/css/app.css`), la police et les icônes sont servis tels quels.
+> `SANCTUM_STATEFUL_DOMAINS` doit contenir le domaine de la page (en local : `localhost:8080`, valeur de
+> `.env.example`) pour que l'interface Vue utilise la session Sanctum.
+
+Compiler l'interface Vue (`public/build/` n'est pas dans Git : sans cette étape, `/app` ne s'affiche pas) :
+
+```bash
+docker compose run --rm --user "$(id -u):$(id -g)" node npm ci
+docker compose run --rm --user "$(id -u):$(id -g)" node npm run build
+```
+
+> Sous PowerShell, retirer l'option `--user "$(id -u):$(id -g)"`.
+
+#### Sous WSL : erreur de permissions sur storage/
+
+Si Laravel ne peut pas écrire dans `storage/` ou `bootstrap/cache/` :
+
+```bash
+sudo chgrp -R 33 storage bootstrap/cache
+sudo chmod -R ug+rwX storage bootstrap/cache
+```
+
+(33 correspond au groupe www-data d'Apache dans le conteneur.)
 
 ### Migrations et données de démonstration
 
@@ -122,19 +73,17 @@ docker compose exec app php artisan storage:link
 Le seeder crée trois comptes, des splits réalistes (Push Pull Legs, Upper / Lower, Full Body, etc.)
 avec leurs jours et exercices, un workout sauvegardé et six semaines d'historique de séances pour le compte démo.
 
-> **Base séparée pour tester sans toucher à la vôtre** : créer une base vide
-> (ex. `simpleworkout_claude`) dans MySQL, mettre `DB_DATABASE=simpleworkout_claude` dans `.env`,
-> puis `php artisan config:clear` et `php artisan migrate --seed`.
-
 ## Comptes de test
 
 Après le seeder (mot de passe : `password`) :
 
-| Courriel                   | Rôle        | Contenu                                                               |
-| -------------------------- | ----------- | --------------------------------------------------------------------- |
-| `demo@example.test`        | Membre      | Split actif PPL (public), Full Body (privé), historique, 1 sauvegarde |
-| `alex@example.test`        | Membre      | Upper / Lower et Bras express (publics), un workout privé             |
-| `responsable@example.test` | Responsable | Accès à `/administration`                                             |
+| Courriel                   | Rôle      | Contenu                                                                        |
+| -------------------------- | --------- | ------------------------------------------------------------------------------ |
+| `demo@example.test`        | `member`  | Split actif PPL (public), Full Body débutant (privé), historique, 1 sauvegarde |
+| `alex@example.test`        | `member`  | Upper / Lower et Bras express (publics), un workout privé                      |
+| `responsable@example.test` | `manager` | Accès à `/administration`                                                      |
+
+Ces comptes n'existent qu'en local (seeder). Aucun compte de production n'est documenté ici.
 
 ## Utilisation
 
@@ -143,100 +92,144 @@ Après le seeder (mot de passe : `password`) :
     > Dans `.env`, garder `DB_HOST=db` et `DB_PORT=3306` : c'est le port interne au réseau Docker.
     > Le port `3307` sert seulement à se connecter depuis l'hôte (Workbench).
 
-## Tests
+## Frontend Vue
+
+Le service `node` de `compose.yaml` (image `node:26-alpine`, port 5173) est dans le profil `frontend` :
+il n'est pas lancé par `docker compose up`.
+
+L'option `--user` évite que les fichiers créés appartiennent à root sous WSL.
+Les dépendances sont installées avec `npm ci` (voir Installation), selon `package-lock.json`.
+
+Développement (Vite, rechargement à chaud) :
+
+```bash
+docker compose run --rm --service-ports --user "$(id -u):$(id -g)" node npm run dev -- --host
+```
+
+Pendant que Vite tourne, le fichier `public/hot` existe et la directive `@vite` charge les fichiers depuis
+le serveur Vite (port 5173). Si le serveur est arrêté brutalement et que `public/hot` reste, le supprimer :
+sinon les pages cherchent un serveur Vite absent. `public/hot` est ignoré par Git.
+
+Compilation :
+
+```bash
+docker compose run --rm --user "$(id -u):$(id -g)" node npm run build
+```
+
+Produit `public/build/` (manifest lu par `@vite` quand `public/hot` est absent).
+
+Page : http://localhost:8080/app (route `spa`, vue `resources/views/spa.blade.php`, entrée
+`resources/js/spa.js`, Vue Router dans `resources/js/vue/router.js`, sur `/app/`).
+Accès par le bouton « Version Vue » dans l'en-tête de la page `/workouts-publics`.
+Elle affiche les workouts publics (API) et le compte connecté (`GET /api/me`, session Sanctum).
+
+## Tests et CI
 
 ```powershell
 docker compose exec app php artisan test
 ```
 
-> [!IMPORTANT]
-> **Les tests écrits par Claude Code ne sont pas dans `main`.** Ils restent seulement sur la branche
-> `test-claude-code`. Les tests du chapitre 10 (tests et intégration continue) sont faits par moi,
-> sans Claude Code, directement sur `main`.
+Les tests utilisent une base SQLite en mémoire (`phpunit.xml`) : la base MySQL n'est pas touchée.
+Résultat actuel : 59 tests, 138 assertions (7 Unit, 52 Feature).
 
-Sur la branche `test-claude-code` : 50 tests (49 Feature, 1 Unit), sur SQLite en mémoire, sans toucher
-aux données MySQL. Ils couvrent le comportement serveur :
+| Fichier                              | Tests | Ce qui est vérifié                                                                  |
+| ------------------------------------ | ----- | ----------------------------------------------------------------------------------- |
+| Unit/ExampleTest                     | 1     | exemple Laravel                                                                     |
+| Unit/LectureProgrammeJsonTest        | 6     | validation de la structure d'un programme JSON (14 jours max, séries 1 à 20)        |
+| Feature/AdminCompteTest              | 6     | gestion des comptes par un manager ; refus pour membre et visiteur                  |
+| Feature/AdminWorkoutTest             | 7     | un manager crée, voit, modifie, supprime le workout ou l'exercice d'un autre compte |
+| Feature/CompteTest                   | 4     | modification et suppression de son compte (mot de passe requis)                     |
+| Feature/ConnexionTest                | 2     | connexion, mauvais mot de passe refusé                                              |
+| Feature/ConsultationWorkoutSplitTest | 3     | workout public visible, privé refusé, 404                                           |
+| Feature/CreationWorkoutSplitTest     | 2     | création, nom vide refusé                                                           |
+| Feature/ExampleTest                  | 1     | la page d'accueil répond                                                            |
+| Feature/ExerciceTest                 | 6     | ajout, modification, suppression d'exercice ; refus pour un autre compte            |
+| Feature/InscriptionCaptchaTest       | 2     | inscription avec reCAPTCHA refusé / accepté (HTTP simulé)                           |
+| Feature/ListeWorkoutSplitTest        | 3     | liste de mes workouts seulement ; visiteur refusé                                   |
+| Feature/ModificationWorkoutSplitTest | 3     | propriétaire, autre compte (403), visiteur                                          |
+| Feature/ProgrammeJsonTest            | 2     | téléversement d'un programme JSON valide / invalide                                 |
+| Feature/SuppressionWorkoutSplitTest  | 3     | propriétaire, autre compte (403), visiteur                                          |
+| Feature/WorkoutSplitApiTest          | 8     | API : liste publique, 404, 401/403, création, modification, suppression, 422        |
 
-| Fichier               | Ce qui est testé                                                                                                                                                                                                                  |
-| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `AuthTest`            | Inscription avec reCAPTCHA (valide et refusé), rôle non modifiable à l'inscription, connexion et déconnexion, redirection du visiteur                                                                                             |
-| `WorkoutTest`         | CRUD de ses workouts, validation, un seul workout actif, 403 pour un autre membre, workout privé invisible, page publique et recherche, valeurs échappées, recherche JSON                                                         |
-| `JourExerciceTest`    | CRUD des jours et des exercices, validation, aucun accès pour un autre membre                                                                                                                                                     |
-| `SauvegardeCopieTest` | Sauvegarder / retirer, refus pour le workout privé d'un autre, workout redevenu privé retiré des sauvegardes, copie complète, privée et modifiable                                                                                |
-| `SeanceTest`          | Workout du jour, enregistrer et supprimer une série, validation, avancement du cycle, aucun accès aux séances et séries d'un autre, historique et progression                                                                     |
-| `CompteAdminTest`     | Modifier son profil et son mot de passe, supprimer son compte, administration interdite aux membres, CRUD des comptes, garde-fous du responsable, gestion des workouts de tous                                                    |
-| `ProgrammeTest`       | Téléverser, remplacer et retirer le fichier JSON, refus d'un JSON invalide ou d'un `.txt`, 403 pour un autre membre, copie sans fichier, import des jours et exercices (positions, refus d'un format non reconnu ou sans fichier) |
-
-Ils ne remplacent pas la phase de tests prévue ensuite : il n'y a pas encore de tests dans le
-navigateur ou sur mobile, pas de tests de charge, et le code généré n'a pas été relu en détail.
-
-## Arrêter et redémarrer
+Lancer un seul fichier :
 
 ```powershell
-docker compose down
-docker compose up -d
+docker compose exec app php artisan test tests/Feature/SuppressionWorkoutSplitTest.php
 ```
 
-`docker compose down -v` supprime aussi les données MySQL : à éviter sauf pour repartir d'une base vide.
+CI : `.github/workflows/ci.yml` (« Tester Laravel »), à chaque push et pull request. Matrice Unit / Feature
+sur ubuntu-latest : compile Vue (`npm ci && npm run build` dans `node:26-alpine`), construit l'image Docker,
+puis lance `php artisan test --testsuite=<suite>` sur SQLite en mémoire avec une `APP_KEY` factice.
 
-## reCAPTCHA
+## Déploiement
 
-Créer une paire de clés reCAPTCHA v2 (case « Je ne suis pas un robot », domaine `localhost`),
-puis les placer dans `.env` (jamais dans Git) :
+URL : https://simpleworkout.onrender.com
 
-```dotenv
-RECAPTCHA_SITE_KEY=
-RECAPTCHA_SECRET_KEY=
-```
+- **Render**, Blueprint `render.yaml` : service web `simpleworkout`, runtime `docker`, plan `free`,
+  branche `main`, `dockerfilePath: ./Dockerfile.prod`, `autoDeployTrigger: checksPass` (déploiement
+  seulement si la CI passe), `healthCheckPath: /up` (route de santé Laravel, `bootstrap/app.php`).
+- **`Dockerfile.prod`** multiétape : une étape `node:26-alpine` fait `npm ci` et `npm run build`
+  (compile Vue), puis l'image `php:8.2-apache` copie `public/build` et fait `composer install --no-dev`.
+- **`docker/entrypoint-prod.sh`** au démarrage : adapte Apache au port `PORT` fourni par Render,
+  `php artisan migrate --force`, `php artisan storage:link` (si le lien n'existe pas), puis lance Apache.
+- **Base de données** : MySQL hébergée sur filess.io.
+- **Variables fixes** (`render.yaml`) : `APP_ENV=production`, `APP_DEBUG=false`, `LOG_LEVEL=warning`,
+  `LOG_CHANNEL=stderr`, `SESSION_SECURE_COOKIE=true`, `DB_CONNECTION=mysql`.
+- **Secrets** : déclarés `sync: false` dans `render.yaml` et saisis seulement dans le tableau de bord
+  Render, jamais dans Git : `APP_KEY`, `APP_URL`, `SANCTUM_STATEFUL_DOMAINS`, `DB_HOST`, `DB_PORT`,
+  `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`, `RECAPTCHA_SITE_KEY`, `RECAPTCHA_SECRET_KEY`.
 
-Puis : `docker compose exec app php artisan config:clear`
+Limites du plan gratuit : mise en veille après inactivité (environ 50 s au réveil) ; disque éphémère :
+les fichiers programme JSON téléversés (`storage`) peuvent disparaître à un redéploiement ou redémarrage.
 
-## Fonctionnalités et accès
+## Fonctionnalités
 
 - **Visiteur** : accueil, workouts publics (avec recherche), détail d'un workout **public**, récits, connexion, inscription.
-- **Membre** :
-    - CRUD complet de ses workouts (splits), de leurs jours et de leurs exercices (séries, répétitions, charge, repos, RIR, notes), avec réordonnancement ;
+- **Membre** (`member`, rôle par défaut) :
+    - CRUD de ses workouts (splits), de leurs jours et de leurs exercices (séries, répétitions, charge, repos, RIR, notes), avec réordonnancement ;
     - un workout actif à la fois : il donne le **workout du jour** à l'accueil ;
     - un workout est **privé** par défaut, et peut être rendu **public** ;
-    - **sauvegarder / retirer** un workout public (le sien ou celui d'un autre), et le **copier** dans ses workouts pour le modifier ;
+    - **sauvegarder / retirer** un workout public, et le **copier** dans ses workouts pour le modifier ;
     - **séance** : enregistrer ses séries, puis « Terminer » fait passer le cycle au jour suivant ;
-    - **historique** des séances et **progression** par exercice (meilleure charge, volume, 1RM estimé, graphique) ;
+    - **historique** des séances et **progression** par exercice ;
     - **Mon compte** : modifier son nom, son courriel et son mot de passe, ou supprimer son compte ;
-    - **programme JSON** : joindre un fichier à un workout, voir son résumé et l'importer en jours et exercices.
-- **Responsable** : en plus, `/administration` : consulter, créer, modifier (rôle compris) et supprimer
+    - **programme JSON** : joindre un fichier `.json` (512 Ko max) à un workout, voir son résumé et l'importer en jours et exercices.
+- **Manager** (`manager`) : en plus, `/administration` : consulter, créer, modifier (rôle compris) et supprimer
   tous les comptes ; consulter, modifier et supprimer leurs workouts, jours et exercices ; créer un workout pour un compte.
-  Garde-fous : impossible de supprimer son propre compte depuis l'administration ou de retirer le dernier responsable.
+  Garde-fous : impossible de supprimer son propre compte depuis l'administration ou de retirer le dernier manager.
 
 Sécurité : validation serveur (FormRequests), jeton CSRF sur chaque formulaire, autorisation par la policy
-`WorkoutSplitPolicy` (propriétaire, public/privé, responsable) et le middleware `EnsureManager`,
+`WorkoutSplitPolicy` (propriétaire, public/privé, manager) et le middleware `EnsureManager`,
 valeurs échappées par Blade.
 
-## Routes principales
+## Routes
 
-| Méthode              | Adresse                                                                     | Action                                         | Accès                   |
-| -------------------- | --------------------------------------------------------------------------- | ---------------------------------------------- | ----------------------- |
-| GET                  | `/`                                                                         | Accueil (workout du jour si connecté)          | Public                  |
-| GET                  | `/workouts-publics?q=`                                                      | Workouts publics avec recherche                | Public                  |
-| GET                  | `/recits`                                                                   | Récits                                         | Public                  |
-| POST                 | `/langue`                                                                   | Changer la langue (fr / en)                    | Public                  |
-| GET / POST           | `/inscription`, `/connexion`                                                | Inscription (reCAPTCHA), connexion             | Non connecté            |
-| POST                 | `/deconnexion`                                                              | Déconnexion                                    | Connecté                |
-| resource             | `/workout-splits`                                                           | CRUD des workouts (détail : policy view)       | Connecté / propriétaire |
-| PATCH                | `/workout-splits/{id}/activer`                                              | Définir comme actif                            | Propriétaire            |
-| POST/DELETE          | `/workout-splits/{id}/programme/importer`, `/workout-splits/{id}/programme` | Importer le programme JSON, retirer le fichier | Propriétaire            |
-| POST                 | `/workout-splits/{id}/copier`                                               | Copier dans mes workouts                       | Connecté (policy copy)  |
-| POST/DELETE          | `/workout-splits/{id}/sauvegarde`                                           | Sauvegarder / retirer                          | Connecté (policy save)  |
-| GET                  | `/sauvegardes`                                                              | Mes workouts sauvegardés                       | Connecté                |
-| resource             | `/workout-splits/{id}/days`, `/days/{id}`                                   | CRUD des jours (+ `/deplacer`)                 | Propriétaire            |
-| resource             | `/days/{id}/exercises`, `/exercises/{id}`                                   | CRUD des exercices (+ `/deplacer`)             | Propriétaire            |
-| GET                  | `/seance/{id}?jour=`                                                        | Séance du jour                                 | Propriétaire            |
-| POST                 | `/exercises/{id}/series`, `/seance/{id}/terminer`                           | Enregistrer une série, terminer                | Propriétaire            |
-| DELETE               | `/series/{id}`                                                              | Supprimer une série                            | Auteur de la série      |
-| GET                  | `/historique`, `/progression/{exercice}`                                    | Historique et progression                      | Connecté / propriétaire |
-| GET                  | `/recherche/workouts?q=`                                                    | Recherche JSON dans mes workouts               | Connecté                |
-| GET/PATCH/PUT/DELETE | `/compte`, `/compte/mot-de-passe`                                           | Mon compte                                     | Connecté                |
-| resource             | `/administration/comptes`                                                   | CRUD des comptes                               | Responsable             |
-| GET / POST           | `/administration/comptes/{id}/workouts`                                     | Créer un workout pour un compte                | Responsable             |
+| Méthode              | Adresse                                                                     | Action                                         | Accès                    |
+| -------------------- | --------------------------------------------------------------------------- | ---------------------------------------------- | ------------------------ |
+| GET                  | `/`                                                                         | Accueil (workout du jour si connecté)          | Public                   |
+| GET                  | `/workouts-publics?q=`                                                      | Workouts publics avec recherche                | Public                   |
+| GET                  | `/recits`                                                                   | Récits                                         | Public                   |
+| POST                 | `/langue`                                                                   | Changer la langue (fr / en)                    | Public                   |
+| GET                  | `/app/{path?}`                                                              | Interface Vue (SPA)                            | Public                   |
+| GET                  | `/api/me`                                                                   | Compte connecté (utilisé par Vue)              | Session ou jeton Sanctum |
+| GET / POST           | `/inscription`, `/connexion`                                                | Inscription (reCAPTCHA), connexion             | Non connecté             |
+| POST                 | `/deconnexion`                                                              | Déconnexion                                    | Connecté                 |
+| resource             | `/workout-splits`                                                           | CRUD des workouts (détail : policy view)       | Connecté / propriétaire  |
+| PATCH                | `/workout-splits/{id}/activer`                                              | Définir comme actif                            | Propriétaire             |
+| POST/DELETE          | `/workout-splits/{id}/programme/importer`, `/workout-splits/{id}/programme` | Importer le programme JSON, retirer le fichier | Propriétaire             |
+| POST                 | `/workout-splits/{id}/copier`                                               | Copier dans mes workouts                       | Connecté (policy copy)   |
+| POST/DELETE          | `/workout-splits/{id}/sauvegarde`                                           | Sauvegarder / retirer                          | Connecté (policy save)   |
+| GET                  | `/sauvegardes`                                                              | Mes workouts sauvegardés                       | Connecté                 |
+| resource             | `/workout-splits/{id}/days`, `/days/{id}`                                   | CRUD des jours (+ `/deplacer`)                 | Propriétaire             |
+| resource             | `/days/{id}/exercises`, `/exercises/{id}`                                   | CRUD des exercices (+ `/deplacer`)             | Propriétaire             |
+| GET                  | `/seance/{id}?jour=`                                                        | Séance du jour                                 | Propriétaire             |
+| POST                 | `/exercises/{id}/series`, `/seance/{id}/terminer`                           | Enregistrer une série, terminer                | Propriétaire             |
+| DELETE               | `/series/{id}`                                                              | Supprimer une série                            | Auteur de la série       |
+| GET                  | `/historique`, `/progression/{exercice}`                                    | Historique et progression                      | Connecté / propriétaire  |
+| GET                  | `/recherche/workouts?q=`                                                    | Recherche JSON dans mes workouts               | Connecté                 |
+| GET/PATCH/PUT/DELETE | `/compte`, `/compte/mot-de-passe`                                           | Mon compte                                     | Connecté                 |
+| resource             | `/administration/comptes`                                                   | CRUD des comptes                               | Manager                  |
+| GET / POST           | `/administration/comptes/{id}/workouts`                                     | Créer un workout pour un compte                | Manager                  |
 
 Vérifier la liste réelle : `docker compose exec app php artisan route:list --except-vendor`
 
@@ -249,6 +242,7 @@ Les écritures exigent `Authorization: Bearer <jeton>`.
 | ------------------------------------ | ------------------------------------------------ | ------------------------------- | -------------------------------- |
 | `POST /api/login`                    | `email`, `password`                              | Public (6 essais/min)           | 200 + `token`, 422               |
 | `POST /api/logout`                   | aucun                                            | Jeton                           | 204, 401                         |
+| `GET /api/me`                        | aucun                                            | Jeton ou session Sanctum        | 200 avec `user.name`, 401        |
 | `GET /api/workout-splits`            | `page` facultatif                                | Public, workouts publics        | 200 avec `data`, `links`, `meta` |
 | `GET /api/workout-splits/{id}`       | id dans l'URL                                    | Public, workout public          | 200, 404                         |
 | `POST /api/workout-splits`           | `name`; `description`, `is_public` facultatifs   | Jeton + permission de création  | 201, 401, 403, 422, 429          |
@@ -273,6 +267,92 @@ Un workout privé répond 404 dans l'API publique.
 ```
 
 La collection Postman se trouve dans `testpostman/`.
+
+## Utilisation d'un agent IA
+
+Agent : Claude Code (modèle Claude Opus 5.5), dans WSL2, sandbox strict.
+
+Historique : Claude Code a aussi servi plus tôt (branche `test-claude-code`) à des améliorations et à
+restaurer et améliorer l'import du programme JSON du chapitre 8. Ce README ne documente qu'un exemple.
+
+### Exemple : tests de suppression d'un workout
+
+Tâche : écrire `tests/Feature/SuppressionWorkoutSplitTest.php`, 3 cas :
+
+1. le propriétaire supprime son workout (redirection + `assertDatabaseMissing`) ;
+2. un autre compte reçoit 403 et le workout est toujours en base ;
+3. un visiteur est redirigé vers la connexion (route `login`) et le workout est toujours en base.
+
+Commit : `bee3a9d` : « [Add] Tests de suppression d'un workout (propriétaire, autre compte, visiteur) ».
+
+Prompt utilisé :
+
+```text
+Contexte : projet Laravel 12 (cours 420-5H6). Les tests existent déjà dans tests/Feature (CreationWorkoutSplitTest, ModificationWorkoutSplitTest). Respecte EXACTEMENT leur style : RefreshDatabase, factories, actingAs(), structure Préparer/Agir/Vérifier, noms de méthodes en français commençant par test_, sans accents.
+
+Tâche : crée tests/Feature/SuppressionWorkoutSplitTest.php avec ces cas :
+1. le propriétaire peut supprimer son workout (redirection + assertDatabaseMissing)
+2. un autre compte connecté reçoit 403 ET le workout est toujours en base
+3. un visiteur est redirigé vers route('login') ET le workout est toujours en base
+
+Règles :
+- Commence par lire la route, le contrôleur et WorkoutSplitPolicy, puis propose-moi un court plan. N'écris rien avant mon OK.
+- Ne modifie AUCUN fichier de l'application (app/, routes/, database/). Si un test révèle un comportement différent de ce que j'attends, arrête et explique-moi, ne change pas le code.
+- Utilise seulement des assertions déjà vues : assertRedirect, assertForbidden, assertDatabaseHas, assertDatabaseMissing, assertDatabaseCount, assertOk, assertNotFound.
+- Lance seulement ce fichier : docker compose exec app php artisan test tests/Feature/SuppressionWorkoutSplitTest.php
+- Quand c'est vert, propose le commit avec le message : [Add] Tests de suppression d'un workout
+```
+
+### Limites imposées (`.claude/settings.json`)
+
+- sandbox activé et strict (`allowUnsandboxedCommands: false`) ;
+- `denyRead` sur `.env` et `secrets/` ;
+- règles deny : `Read(./.env)`, `Read(./secrets/**)`, `Bash(cat .env*)`, `Bash(cat secrets/*)` ;
+- `git push` interdit (deny) ; `git commit` demande permission (ask) ;
+- seule la commande de test `docker compose exec app php artisan test` est autorisée et exclue du sandbox ;
+- plugins tiers désactivés (`enabledPlugins` à false).
+
+### Preuves (captures dans `docs/captures/`)
+
+- `01-refus-read-faux-secret.png` : lecture d'un faux secret refusée
+- `02-refus-cat-faux-secret.png` : cat d'un faux secret refusé
+- `03-refus-read-env.png` : lecture de `.env` refusée
+- `04-refus-cat-env.png` : cat de `.env` refusé
+- `05-ask-git-commit.png` : `git commit` demande la permission
+- `06-ask-docker.png` : une commande docker demande la permission
+
+### Vérifications humaines
+
+- plan relu et approuvé avant l'écriture ;
+- rôle par défaut (`member`) vérifié dans la migration `database/migrations/2026_11_03_183148_add_role_to_users_table.php` ;
+- 3 tests verts ;
+- aucun fichier de `app/`, `routes/` ou `database/` modifié ;
+- test relu et expliqué ;
+- commit approuvé et push faits par l'étudiant.
+
+## reCAPTCHA
+
+Créer une paire de clés reCAPTCHA v2 (case « Je ne suis pas un robot », domaine `localhost`),
+puis les placer dans `.env` (jamais dans Git) :
+
+```dotenv
+RECAPTCHA_SITE_KEY=
+RECAPTCHA_SECRET_KEY=
+```
+
+Puis : `docker compose exec app php artisan config:clear`
+
+En production, une paire de clés distincte autorise le domaine `simpleworkout.onrender.com`.
+Ses valeurs sont saisies seulement dans Render.
+
+## Arrêt
+
+```powershell
+docker compose down     # arrêter les conteneurs
+docker compose up -d    # les redémarrer
+```
+
+`docker compose down -v` supprime aussi les données MySQL : à éviter sauf pour repartir d'une base vide.
 
 ## Crédits
 
