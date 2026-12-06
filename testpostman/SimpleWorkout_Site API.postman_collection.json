@@ -1,0 +1,662 @@
+{
+  "info": {
+    "_postman_id": "5ce697ef-27b6-4eb7-ad49-2302b0be7907",
+    "name": "SimpleWorkout_Site API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "53245037",
+    "_collection_link": "https://go.postman.co/collection/53245037-5ce697ef-27b6-4eb7-ad49-2302b0be7907?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "01 - Connexion (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code === 200) {",
+              "  const response = pm.response.json();",
+              "  if (typeof response.token === 'string' && response.token !== '') {",
+              "    pm.environment.set('jeton_postman', response.token);",
+              "  }",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"email\": \"demo@example.test\",\r\n  \"password\": \"password\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{host}}/api/login",
+          "host": [
+            "{{host}}"
+          ],
+          "path": [
+            "api",
+            "login"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "02 - Liste (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code === 200) {",
+              "  const response = pm.response.json();",
+              "  if (typeof response.token === 'string' && response.token !== '') {",
+              "    pm.environment.set('jeton_postman', response.token);",
+              "  }",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{host}}/api/workout-splits",
+          "host": [
+            "{{host}}"
+          ],
+          "path": [
+            "api",
+            "workout-splits"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "03 - Détail (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code === 200) {",
+              "  const response = pm.response.json();",
+              "  if (typeof response.token === 'string' && response.token !== '') {",
+              "    pm.environment.set('jeton_postman', response.token);",
+              "  }",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{host}}/api/workout-splits/15",
+          "host": [
+            "{{host}}"
+          ],
+          "path": [
+            "api",
+            "workout-splits",
+            "15"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "04 - Détail absent (404)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code === 200) {",
+              "  const response = pm.response.json();",
+              "  if (typeof response.token === 'string' && response.token !== '') {",
+              "    pm.environment.set('jeton_postman', response.token);",
+              "  }",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{host}}/api/workout-splits/99999",
+          "host": [
+            "{{host}}"
+          ],
+          "path": [
+            "api",
+            "workout-splits",
+            "99999"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "05 - Créer sans jeton (401)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code === 200) {",
+              "  const response = pm.response.json();",
+              "  if (typeof response.token === 'string' && response.token !== '') {",
+              "    pm.environment.set('jeton_postman', response.token);",
+              "  }",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{ \"name\": \"Créé par API\", \"is_public\": true, \"user_id\": 2 }",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{host}}/api/workout-splits",
+          "host": [
+            "{{host}}"
+          ],
+          "path": [
+            "api",
+            "workout-splits"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "06 - Créer (201)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code === 200) {",
+              "  const response = pm.response.json();",
+              "  if (typeof response.token === 'string' && response.token !== '') {",
+              "    pm.environment.set('jeton_postman', response.token);",
+              "  }",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{jeton_postman}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{ \"name\": \"Créé par API\", \"is_public\": true, \"user_id\": 2 }",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{host}}/api/workout-splits",
+          "host": [
+            "{{host}}"
+          ],
+          "path": [
+            "api",
+            "workout-splits"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "07 - Créer Invalide (422)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code === 200) {",
+              "  const response = pm.response.json();",
+              "  if (typeof response.token === 'string' && response.token !== '') {",
+              "    pm.environment.set('jeton_postman', response.token);",
+              "  }",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{jeton_postman}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{ \"name\": \"\" }",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{host}}/api/workout-splits",
+          "host": [
+            "{{host}}"
+          ],
+          "path": [
+            "api",
+            "workout-splits"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "08 - Modifier (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code === 200) {",
+              "  const response = pm.response.json();",
+              "  if (typeof response.token === 'string' && response.token !== '') {",
+              "    pm.environment.set('jeton_postman', response.token);",
+              "  }",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{jeton_postman}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{ \"name\": \"Modifié par API\" }",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{host}}/api/workout-splits/16",
+          "host": [
+            "{{host}}"
+          ],
+          "path": [
+            "api",
+            "workout-splits",
+            "16"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "09 - Modifier interdit (403)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code === 200) {",
+              "  const response = pm.response.json();",
+              "  if (typeof response.token === 'string' && response.token !== '') {",
+              "    pm.environment.set('jeton_postman', response.token);",
+              "  }",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{jeton_postman}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{ \"name\": \"Pirate\" }",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{host}}/api/workout-splits/15",
+          "host": [
+            "{{host}}"
+          ],
+          "path": [
+            "api",
+            "workout-splits",
+            "15"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "10 - Supprimer (204)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code === 200) {",
+              "  const response = pm.response.json();",
+              "  if (typeof response.token === 'string' && response.token !== '') {",
+              "    pm.environment.set('jeton_postman', response.token);",
+              "  }",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{jeton_postman}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{host}}/api/workout-splits/16",
+          "host": [
+            "{{host}}"
+          ],
+          "path": [
+            "api",
+            "workout-splits",
+            "16"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "11 - Déconnexion (204)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code === 200) {",
+              "  const response = pm.response.json();",
+              "  if (typeof response.token === 'string' && response.token !== '') {",
+              "    pm.environment.set('jeton_postman', response.token);",
+              "  }",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{jeton_postman}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{host}}/api/logout",
+          "host": [
+            "{{host}}"
+          ],
+          "path": [
+            "api",
+            "logout"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "12 - Jeton révoquer (401)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code === 200) {",
+              "  const response = pm.response.json();",
+              "  if (typeof response.token === 'string' && response.token !== '') {",
+              "    pm.environment.set('jeton_postman', response.token);",
+              "  }",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{jeton_postman}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{ \"name\": \"Créé par API\", \"is_public\": true, \"user_id\": 2 }",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{host}}/api/workout-splits",
+          "host": [
+            "{{host}}"
+          ],
+          "path": [
+            "api",
+            "workout-splits"
+          ]
+        }
+      },
+      "response": []
+    }
+  ]
+}
