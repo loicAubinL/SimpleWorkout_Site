@@ -176,10 +176,10 @@ Cascades : toutes les clés étrangères sont en `ON DELETE CASCADE`, sauf `work
 
 - **users** : comptes. Migration `0001_01_01_000000_create_users_table`, colonne `role` ajoutée par `2026_11_03_183148_add_role_to_users_table` (défaut `member`). Modèle `User` : constantes `ROLE_MEMBER` et `ROLE_MANAGER`, `isManager()`, relations `workoutSplits` (hasMany), `loggedSets` (hasMany), `activeSplit` (hasOne filtré sur `is_active`), `savedWorkouts` (belongsToMany via `saved_workouts`, avec horodatage). Utilise le trait `HasApiTokens` (Sanctum).
 - **workout_splits** : un programme (workout) appartenant à un utilisateur. Migration `2026_10_06_141927_create_workout_splits_table`, puis `2026_10_06_142215_add_override_day_to_workout_splits_table` (`override_day_id`), `2026_10_29_193304_ajoute_chemin_programme_table_workout_splits` (`program_path`) et `2026_11_12_100000_add_is_public_to_workout_splits_table` (`description`, `is_public`). Modèle `WorkoutSplit` : `user` (belongsTo), `workoutDays` (hasMany, trié par `position` puis `id`), `exercises` (hasManyThrough), `savedBy` (belongsToMany). Méthodes :
-  - `scopePublic` : filtre `is_public = true` ;
-  - `currentDay()` : jour courant du cycle selon `current_position` (null si aucun jour) ;
-  - `advance()` : passe au jour suivant du cycle ;
-  - `duplicateFor(User)` : copie profonde (jours et exercices) dans une transaction ; la copie appartient à l'utilisateur, est privée et inactive.
+    - `scopePublic` : filtre `is_public = true` ;
+    - `currentDay()` : jour courant du cycle selon `current_position` (null si aucun jour) ;
+    - `advance()` : passe au jour suivant du cycle ;
+    - `duplicateFor(User)` : copie profonde (jours et exercices) dans une transaction ; la copie appartient à l'utilisateur, est privée et inactive.
 - **workout_days** : jours d'un workout. Migration `2026_10_06_141936_create_workout_days_table`. Modèle `WorkoutDay` : `workoutSplit` et `user` (belongsTo), `exercises` (hasMany, trié par `position` puis `id`). Colonne `is_rest_day` pour les jours de repos.
 - **exercises** : exercices d'un jour. Migration `2026_10_06_141940_create_exercises_table`, puis `2026_11_12_100100_add_weight_and_rest_to_exercises_table` (`weight`, `rest_seconds`). Modèle `Exercise` : `workoutDay` (belongsTo), `loggedSets` (hasMany).
 - **logged_sets** : séries réellement effectuées (charge, répétitions, date). Migration `2026_10_06_141945_create_logged_sets_table`. Modèle `LoggedSet` : `exercise` et `user` (belongsTo).
@@ -212,42 +212,42 @@ Légende : « validation inline » signifie que le contrôleur valide lui-même 
 
 ### Pages publiques
 
-| Fonctionnalité | Méthode et URL | Nom de route | Contrôleur@méthode | Form Request | Middleware / policy | Vue Blade ou page Vue | Test |
-|---|---|---|---|---|---|---|---|
-| Accueil | GET / | accueil | AccueilController (invokable) | aucune | aucun | accueil | ExampleTest (Feature) |
-| Workouts publics (recherche) | GET /workouts-publics | workouts.publics | WorkoutPublicController (invokable) | validation inline (`q`) | aucun | workout-splits.publics | aucun |
-| Récits | GET /recits | recits | Route::view | aucune | aucun | recits | aucun |
-| Changement de langue | POST /langue | locale.update | closure | validation inline (`locale` : fr ou en) | aucun | redirection arrière | aucun |
+| Fonctionnalité               | Méthode et URL        | Nom de route     | Contrôleur@méthode                  | Form Request                            | Middleware / policy | Vue Blade ou page Vue  | Test                  |
+| ---------------------------- | --------------------- | ---------------- | ----------------------------------- | --------------------------------------- | ------------------- | ---------------------- | --------------------- |
+| Accueil                      | GET /                 | accueil          | AccueilController (invokable)       | aucune                                  | aucun               | accueil                | ExampleTest (Feature) |
+| Workouts publics (recherche) | GET /workouts-publics | workouts.publics | WorkoutPublicController (invokable) | validation inline (`q`)                 | aucun               | workout-splits.publics | aucun                 |
+| Récits                       | GET /recits           | recits           | Route::view                         | aucune                                  | aucun               | recits                 | aucun                 |
+| Changement de langue         | POST /langue          | locale.update    | closure                             | validation inline (`locale` : fr ou en) | aucun               | redirection arrière    | aucun                 |
 
 ### Inscription et connexion
 
-| Fonctionnalité | Méthode et URL | Nom de route | Contrôleur@méthode | Form Request | Middleware / policy | Vue Blade ou page Vue | Test |
-|---|---|---|---|---|---|---|---|
-| Formulaire d'inscription | GET /inscription | register | InscriptionController@create | aucune | guest | auth.register | aucun |
-| Inscription | POST /inscription | register.store | InscriptionController@store | validation inline + reCAPTCHA | guest | redirection vers l'accueil | InscriptionCaptchaTest |
-| Formulaire de connexion | GET /connexion | login | AuthController@create | aucune | guest | auth.login | aucun |
-| Connexion | POST /connexion | login.store | AuthController@login | validation inline | guest, throttle:6,1 | redirection (page prévue ou accueil) | ConnexionTest |
-| Déconnexion | POST /deconnexion | logout | AuthController@logout | aucune | auth | redirection vers l'accueil | aucun |
+| Fonctionnalité           | Méthode et URL    | Nom de route   | Contrôleur@méthode           | Form Request                  | Middleware / policy | Vue Blade ou page Vue                | Test                   |
+| ------------------------ | ----------------- | -------------- | ---------------------------- | ----------------------------- | ------------------- | ------------------------------------ | ---------------------- |
+| Formulaire d'inscription | GET /inscription  | register       | InscriptionController@create | aucune                        | guest               | auth.register                        | aucun                  |
+| Inscription              | POST /inscription | register.store | InscriptionController@store  | validation inline + reCAPTCHA | guest               | redirection vers l'accueil           | InscriptionCaptchaTest |
+| Formulaire de connexion  | GET /connexion    | login          | AuthController@create        | aucune                        | guest               | auth.login                           | aucun                  |
+| Connexion                | POST /connexion   | login.store    | AuthController@login         | validation inline             | guest, throttle:6,1 | redirection (page prévue ou accueil) | ConnexionTest          |
+| Déconnexion              | POST /deconnexion | logout         | AuthController@logout        | aucune                        | auth                | redirection vers l'accueil           | aucun                  |
 
 ### Workouts
 
-| Fonctionnalité | Méthode et URL | Nom de route | Contrôleur@méthode | Form Request | Middleware / policy | Vue Blade ou page Vue | Test |
-|---|---|---|---|---|---|---|---|
-| Liste de mes workouts | GET /workout-splits | workout-splits.index | WorkoutSplitController@index | aucune | auth | workout-splits.index | ListeWorkoutSplitTest |
-| Formulaire de création | GET /workout-splits/create | workout-splits.create | WorkoutSplitController@create | aucune | auth | workout-splits.create | aucun |
-| Création | POST /workout-splits | workout-splits.store | WorkoutSplitController@store | EnregistrerWorkoutSplitRequest | auth (pas de Gate create) | redirection vers la fiche | CreationWorkoutSplitTest, ProgrammeJsonTest |
-| Fiche d'un workout | GET /workout-splits/{workout_split} | workout-splits.show | WorkoutSplitController@show | aucune | Gate view (pas de middleware auth) | workout-splits.show | ConsultationWorkoutSplitTest |
-| Formulaire de modification | GET /workout-splits/{workout_split}/edit | workout-splits.edit | WorkoutSplitController@edit | aucune | auth, Gate update | workout-splits.edit | aucun |
-| Modification | PUT/PATCH /workout-splits/{workout_split} | workout-splits.update | WorkoutSplitController@update | EnregistrerWorkoutSplitRequest | auth, Gate update | redirection vers la fiche | ModificationWorkoutSplitTest, AdminWorkoutTest |
-| Suppression | DELETE /workout-splits/{workout_split} | workout-splits.destroy | WorkoutSplitController@destroy | aucune | auth, Gate delete | redirection (liste, ou compte du propriétaire si un manager supprime) | SuppressionWorkoutSplitTest, AdminWorkoutTest |
-| Activer un workout | PATCH /workout-splits/{workoutSplit}/activer | workout-splits.activate | WorkoutSplitController@activate | aucune | auth, Gate update | redirection arrière | aucun |
+| Fonctionnalité             | Méthode et URL                               | Nom de route            | Contrôleur@méthode              | Form Request                   | Middleware / policy                | Vue Blade ou page Vue                                                 | Test                                           |
+| -------------------------- | -------------------------------------------- | ----------------------- | ------------------------------- | ------------------------------ | ---------------------------------- | --------------------------------------------------------------------- | ---------------------------------------------- |
+| Liste de mes workouts      | GET /workout-splits                          | workout-splits.index    | WorkoutSplitController@index    | aucune                         | auth                               | workout-splits.index                                                  | ListeWorkoutSplitTest                          |
+| Formulaire de création     | GET /workout-splits/create                   | workout-splits.create   | WorkoutSplitController@create   | aucune                         | auth                               | workout-splits.create                                                 | aucun                                          |
+| Création                   | POST /workout-splits                         | workout-splits.store    | WorkoutSplitController@store    | EnregistrerWorkoutSplitRequest | auth (pas de Gate create)          | redirection vers la fiche                                             | CreationWorkoutSplitTest, ProgrammeJsonTest    |
+| Fiche d'un workout         | GET /workout-splits/{workout_split}          | workout-splits.show     | WorkoutSplitController@show     | aucune                         | Gate view (pas de middleware auth) | workout-splits.show                                                   | ConsultationWorkoutSplitTest                   |
+| Formulaire de modification | GET /workout-splits/{workout_split}/edit     | workout-splits.edit     | WorkoutSplitController@edit     | aucune                         | auth, Gate update                  | workout-splits.edit                                                   | aucun                                          |
+| Modification               | PUT/PATCH /workout-splits/{workout_split}    | workout-splits.update   | WorkoutSplitController@update   | EnregistrerWorkoutSplitRequest | auth, Gate update                  | redirection vers la fiche                                             | ModificationWorkoutSplitTest, AdminWorkoutTest |
+| Suppression                | DELETE /workout-splits/{workout_split}       | workout-splits.destroy  | WorkoutSplitController@destroy  | aucune                         | auth, Gate delete                  | redirection (liste, ou compte du propriétaire si un manager supprime) | SuppressionWorkoutSplitTest, AdminWorkoutTest  |
+| Activer un workout         | PATCH /workout-splits/{workoutSplit}/activer | workout-splits.activate | WorkoutSplitController@activate | aucune                         | auth, Gate update                  | redirection arrière                                                   | aucun                                          |
 
 ### Programme JSON
 
-| Fonctionnalité | Méthode et URL | Nom de route | Contrôleur@méthode | Form Request | Middleware / policy | Vue Blade ou page Vue | Test |
-|---|---|---|---|---|---|---|---|
-| Retirer le fichier programme | DELETE /workout-splits/{workoutSplit}/programme | workout-splits.program.destroy | WorkoutSplitController@destroyProgram | aucune | auth, Gate update | redirection vers workout-splits.edit | aucun |
-| Importer le programme en jours et exercices | POST /workout-splits/{workoutSplit}/programme/importer | workout-splits.program.import | WorkoutSplitController@importProgram | aucune | auth, Gate update | redirection vers la fiche | aucun |
+| Fonctionnalité                              | Méthode et URL                                         | Nom de route                   | Contrôleur@méthode                    | Form Request | Middleware / policy | Vue Blade ou page Vue                | Test  |
+| ------------------------------------------- | ------------------------------------------------------ | ------------------------------ | ------------------------------------- | ------------ | ------------------- | ------------------------------------ | ----- |
+| Retirer le fichier programme                | DELETE /workout-splits/{workoutSplit}/programme        | workout-splits.program.destroy | WorkoutSplitController@destroyProgram | aucune       | auth, Gate update   | redirection vers workout-splits.edit | aucun |
+| Importer le programme en jours et exercices | POST /workout-splits/{workoutSplit}/programme/importer | workout-splits.program.import  | WorkoutSplitController@importProgram  | aucune       | auth, Gate update   | redirection vers la fiche            | aucun |
 
 Le dépôt du fichier se fait à la création et à la modification du workout (champ `program` de `EnregistrerWorkoutSplitRequest`).
 
@@ -255,106 +255,106 @@ Le dépôt du fichier se fait à la création et à la modification du workout (
 
 Toutes les routes de jours sont sous `auth` ; l'autorisation est `Gate update` sur le workout parent du jour.
 
-| Fonctionnalité | Méthode et URL | Nom de route | Contrôleur@méthode | Form Request | Middleware / policy | Vue Blade ou page Vue | Test |
-|---|---|---|---|---|---|---|---|
-| Formulaire d'ajout d'un jour | GET /workout-splits/{workout_split}/days/create | workout-splits.days.create | WorkoutDayController@create | aucune | auth, Gate update (sur le split) | workout-days.create | aucun |
-| Ajout d'un jour | POST /workout-splits/{workout_split}/days | workout-splits.days.store | WorkoutDayController@store | EnregistrerJourRequest | auth, Gate update | redirection vers la fiche (ancre du jour) | aucun |
-| Formulaire de modification | GET /days/{day}/edit | days.edit | WorkoutDayController@edit | aucune | auth, Gate update | workout-days.edit | aucun |
-| Modification | PUT/PATCH /days/{day} | days.update | WorkoutDayController@update | EnregistrerJourRequest | auth, Gate update | redirection vers la fiche | aucun |
-| Suppression | DELETE /days/{day} | days.destroy | WorkoutDayController@destroy | aucune | auth, Gate update | redirection vers la fiche | aucun |
-| Déplacement | PATCH /days/{day}/deplacer | days.move | WorkoutDayController@move | validation inline (`direction` : up ou down) | auth, Gate update | redirection vers la fiche | aucun |
+| Fonctionnalité               | Méthode et URL                                  | Nom de route               | Contrôleur@méthode           | Form Request                                 | Middleware / policy              | Vue Blade ou page Vue                     | Test  |
+| ---------------------------- | ----------------------------------------------- | -------------------------- | ---------------------------- | -------------------------------------------- | -------------------------------- | ----------------------------------------- | ----- |
+| Formulaire d'ajout d'un jour | GET /workout-splits/{workout_split}/days/create | workout-splits.days.create | WorkoutDayController@create  | aucune                                       | auth, Gate update (sur le split) | workout-days.create                       | aucun |
+| Ajout d'un jour              | POST /workout-splits/{workout_split}/days       | workout-splits.days.store  | WorkoutDayController@store   | EnregistrerJourRequest                       | auth, Gate update                | redirection vers la fiche (ancre du jour) | aucun |
+| Formulaire de modification   | GET /days/{day}/edit                            | days.edit                  | WorkoutDayController@edit    | aucune                                       | auth, Gate update                | workout-days.edit                         | aucun |
+| Modification                 | PUT/PATCH /days/{day}                           | days.update                | WorkoutDayController@update  | EnregistrerJourRequest                       | auth, Gate update                | redirection vers la fiche                 | aucun |
+| Suppression                  | DELETE /days/{day}                              | days.destroy               | WorkoutDayController@destroy | aucune                                       | auth, Gate update                | redirection vers la fiche                 | aucun |
+| Déplacement                  | PATCH /days/{day}/deplacer                      | days.move                  | WorkoutDayController@move    | validation inline (`direction` : up ou down) | auth, Gate update                | redirection vers la fiche                 | aucun |
 
 ### Exercices
 
 Toutes les routes d'exercices sont sous `auth` ; l'autorisation est `Gate update` sur le workout parent.
 
-| Fonctionnalité | Méthode et URL | Nom de route | Contrôleur@méthode | Form Request | Middleware / policy | Vue Blade ou page Vue | Test |
-|---|---|---|---|---|---|---|---|
-| Formulaire d'ajout | GET /days/{day}/exercises/create | days.exercises.create | ExerciseController@create | aucune | auth, Gate update | exercises.create | aucun |
-| Ajout | POST /days/{day}/exercises | days.exercises.store | ExerciseController@store | EnregistrerExerciceRequest | auth, Gate update | redirection vers la fiche | ExerciceTest, AdminWorkoutTest |
-| Formulaire de modification | GET /exercises/{exercise}/edit | exercises.edit | ExerciseController@edit | aucune | auth, Gate update | exercises.edit | aucun |
-| Modification | PUT/PATCH /exercises/{exercise} | exercises.update | ExerciseController@update | EnregistrerExerciceRequest | auth, Gate update | redirection vers la fiche | ExerciceTest |
-| Suppression | DELETE /exercises/{exercise} | exercises.destroy | ExerciseController@destroy | aucune | auth, Gate update | redirection vers la fiche | ExerciceTest |
-| Déplacement | PATCH /exercises/{exercise}/deplacer | exercises.move | ExerciseController@move | validation inline (`direction` : up ou down) | auth, Gate update | redirection vers la fiche | aucun |
+| Fonctionnalité             | Méthode et URL                       | Nom de route          | Contrôleur@méthode         | Form Request                                 | Middleware / policy | Vue Blade ou page Vue     | Test                           |
+| -------------------------- | ------------------------------------ | --------------------- | -------------------------- | -------------------------------------------- | ------------------- | ------------------------- | ------------------------------ |
+| Formulaire d'ajout         | GET /days/{day}/exercises/create     | days.exercises.create | ExerciseController@create  | aucune                                       | auth, Gate update   | exercises.create          | aucun                          |
+| Ajout                      | POST /days/{day}/exercises           | days.exercises.store  | ExerciseController@store   | EnregistrerExerciceRequest                   | auth, Gate update   | redirection vers la fiche | ExerciceTest, AdminWorkoutTest |
+| Formulaire de modification | GET /exercises/{exercise}/edit       | exercises.edit        | ExerciseController@edit    | aucune                                       | auth, Gate update   | exercises.edit            | aucun                          |
+| Modification               | PUT/PATCH /exercises/{exercise}      | exercises.update      | ExerciseController@update  | EnregistrerExerciceRequest                   | auth, Gate update   | redirection vers la fiche | ExerciceTest                   |
+| Suppression                | DELETE /exercises/{exercise}         | exercises.destroy     | ExerciseController@destroy | aucune                                       | auth, Gate update   | redirection vers la fiche | ExerciceTest                   |
+| Déplacement                | PATCH /exercises/{exercise}/deplacer | exercises.move        | ExerciseController@move    | validation inline (`direction` : up ou down) | auth, Gate update   | redirection vers la fiche | aucun                          |
 
 ### Sauvegarde et copie
 
-| Fonctionnalité | Méthode et URL | Nom de route | Contrôleur@méthode | Form Request | Middleware / policy | Vue Blade ou page Vue | Test |
-|---|---|---|---|---|---|---|---|
-| Copier un workout | POST /workout-splits/{workoutSplit}/copier | workout-splits.copy | CopieWorkoutSplitController (invokable) | aucune | auth, Gate copy | redirection vers la copie | aucun |
-| Liste des sauvegardes | GET /sauvegardes | saved.index | SavedWorkoutController@index | aucune | auth | saved.index | aucun |
-| Sauvegarder un workout | POST /workout-splits/{workoutSplit}/sauvegarde | saved.store | SavedWorkoutController@store | aucune | auth, Gate save | redirection arrière | aucun |
-| Retirer une sauvegarde | DELETE /workout-splits/{workoutSplit}/sauvegarde | saved.destroy | SavedWorkoutController@destroy | aucune | auth (aucune Gate : détache seulement le lien de l'utilisateur courant) | redirection arrière | aucun |
+| Fonctionnalité         | Méthode et URL                                   | Nom de route        | Contrôleur@méthode                      | Form Request | Middleware / policy                                                     | Vue Blade ou page Vue     | Test  |
+| ---------------------- | ------------------------------------------------ | ------------------- | --------------------------------------- | ------------ | ----------------------------------------------------------------------- | ------------------------- | ----- |
+| Copier un workout      | POST /workout-splits/{workoutSplit}/copier       | workout-splits.copy | CopieWorkoutSplitController (invokable) | aucune       | auth, Gate copy                                                         | redirection vers la copie | aucun |
+| Liste des sauvegardes  | GET /sauvegardes                                 | saved.index         | SavedWorkoutController@index            | aucune       | auth                                                                    | saved.index               | aucun |
+| Sauvegarder un workout | POST /workout-splits/{workoutSplit}/sauvegarde   | saved.store         | SavedWorkoutController@store            | aucune       | auth, Gate save                                                         | redirection arrière       | aucun |
+| Retirer une sauvegarde | DELETE /workout-splits/{workoutSplit}/sauvegarde | saved.destroy       | SavedWorkoutController@destroy          | aucune       | auth (aucune Gate : détache seulement le lien de l'utilisateur courant) | redirection arrière       | aucun |
 
 ### Séance et historique
 
-| Fonctionnalité | Méthode et URL | Nom de route | Contrôleur@méthode | Form Request | Middleware / policy | Vue Blade ou page Vue | Test |
-|---|---|---|---|---|---|---|---|
-| Faire une séance | GET /seance/{workoutSplit} | session.show | SeanceController@show | validation inline (`jour`) | auth, Gate train | seance.show | aucun |
-| Terminer la séance | POST /seance/{workoutSplit}/terminer | session.finish | SeanceController@finish | validation inline (`jour`) | auth, Gate train | redirection vers history.index | aucun |
-| Enregistrer une série | POST /exercises/{exercise}/series | session.sets.store | SeanceController@storeSet | validation inline (`weight`, `reps`) | auth, Gate train | redirection vers la séance | aucun |
-| Supprimer une série | DELETE /series/{loggedSet} | session.sets.destroy | SeanceController@destroySet | aucune | auth, `abort_unless` : propriétaire de la série (pas de policy) | redirection vers la séance | aucun |
-| Historique | GET /historique | history.index | HistoriqueController@index | aucune | auth | history.index | aucun |
-| Progression d'un exercice | GET /progression/{exercise} | progress.show | HistoriqueController@progress | aucune | auth, Gate train | history.progress | aucun |
+| Fonctionnalité            | Méthode et URL                       | Nom de route         | Contrôleur@méthode            | Form Request                         | Middleware / policy                                             | Vue Blade ou page Vue          | Test  |
+| ------------------------- | ------------------------------------ | -------------------- | ----------------------------- | ------------------------------------ | --------------------------------------------------------------- | ------------------------------ | ----- |
+| Faire une séance          | GET /seance/{workoutSplit}           | session.show         | SeanceController@show         | validation inline (`jour`)           | auth, Gate train                                                | seance.show                    | aucun |
+| Terminer la séance        | POST /seance/{workoutSplit}/terminer | session.finish       | SeanceController@finish       | validation inline (`jour`)           | auth, Gate train                                                | redirection vers history.index | aucun |
+| Enregistrer une série     | POST /exercises/{exercise}/series    | session.sets.store   | SeanceController@storeSet     | validation inline (`weight`, `reps`) | auth, Gate train                                                | redirection vers la séance     | aucun |
+| Supprimer une série       | DELETE /series/{loggedSet}           | session.sets.destroy | SeanceController@destroySet   | aucune                               | auth, `abort_unless` : propriétaire de la série (pas de policy) | redirection vers la séance     | aucun |
+| Historique                | GET /historique                      | history.index        | HistoriqueController@index    | aucune                               | auth                                                            | history.index                  | aucun |
+| Progression d'un exercice | GET /progression/{exercise}          | progress.show        | HistoriqueController@progress | aucune                               | auth, Gate train                                                | history.progress               | aucun |
 
 ### Recherche
 
-| Fonctionnalité | Méthode et URL | Nom de route | Contrôleur@méthode | Form Request | Middleware / policy | Vue Blade ou page Vue | Test |
-|---|---|---|---|---|---|---|---|
-| Recherche de mes workouts (JSON) | GET /recherche/workouts | recherche.workouts | RechercheWorkoutSplitController (invokable) | validation inline (`q`, 2 à 50 caractères) | auth | réponse JSON (appelée par public/js/recherche.js) | aucun |
+| Fonctionnalité                   | Méthode et URL          | Nom de route       | Contrôleur@méthode                          | Form Request                               | Middleware / policy | Vue Blade ou page Vue                             | Test  |
+| -------------------------------- | ----------------------- | ------------------ | ------------------------------------------- | ------------------------------------------ | ------------------- | ------------------------------------------------- | ----- |
+| Recherche de mes workouts (JSON) | GET /recherche/workouts | recherche.workouts | RechercheWorkoutSplitController (invokable) | validation inline (`q`, 2 à 50 caractères) | auth                | réponse JSON (appelée par public/js/recherche.js) | aucun |
 
 ### Compte
 
-| Fonctionnalité | Méthode et URL | Nom de route | Contrôleur@méthode | Form Request | Middleware / policy | Vue Blade ou page Vue | Test |
-|---|---|---|---|---|---|---|---|
-| Mon compte | GET /compte | account.show | CompteController@show | aucune | auth | account.show | aucun |
-| Modifier nom et courriel | PATCH /compte | account.update | CompteController@update | validation inline | auth | redirection vers account.show | CompteTest |
-| Changer le mot de passe | PUT /compte/mot-de-passe | account.password | CompteController@updatePassword | validation inline | auth | redirection vers account.show | aucun |
-| Supprimer mon compte (mot de passe requis) | DELETE /compte | account.destroy | CompteController@destroy | validation inline | auth | redirection vers l'accueil | CompteTest |
+| Fonctionnalité                             | Méthode et URL           | Nom de route     | Contrôleur@méthode              | Form Request      | Middleware / policy | Vue Blade ou page Vue         | Test       |
+| ------------------------------------------ | ------------------------ | ---------------- | ------------------------------- | ----------------- | ------------------- | ----------------------------- | ---------- |
+| Mon compte                                 | GET /compte              | account.show     | CompteController@show           | aucune            | auth                | account.show                  | aucun      |
+| Modifier nom et courriel                   | PATCH /compte            | account.update   | CompteController@update         | validation inline | auth                | redirection vers account.show | CompteTest |
+| Changer le mot de passe                    | PUT /compte/mot-de-passe | account.password | CompteController@updatePassword | validation inline | auth                | redirection vers account.show | aucun      |
+| Supprimer mon compte (mot de passe requis) | DELETE /compte           | account.destroy  | CompteController@destroy        | validation inline | auth                | redirection vers l'accueil    | CompteTest |
 
 ### Administration
 
 Toutes les routes ci-dessous sont sous `auth` et `EnsureManager`, avec le préfixe `/administration` et les noms `admin.*`. Les règles de validation de `Admin\UserController` sont dans sa méthode privée `regles()`.
 
-| Fonctionnalité | Méthode et URL | Nom de route | Contrôleur@méthode | Form Request | Middleware / policy | Vue Blade ou page Vue | Test |
-|---|---|---|---|---|---|---|---|
-| Entrée de l'administration | GET /administration | admin.index | Route::redirect vers /administration/comptes | aucune | auth, EnsureManager | redirection | aucun |
-| Liste des comptes | GET /administration/comptes | admin.users.index | Admin\UserController@index | validation inline (`q`, `role`) | auth, EnsureManager | admin.users.index | AdminCompteTest |
-| Formulaire de création de compte | GET /administration/comptes/create | admin.users.create | Admin\UserController@create | aucune | auth, EnsureManager | admin.users.create | aucun |
-| Création de compte | POST /administration/comptes | admin.users.store | Admin\UserController@store | validation inline (`regles()`) | auth, EnsureManager | redirection vers la fiche du compte | AdminWorkoutTest |
-| Fiche d'un compte | GET /administration/comptes/{user} | admin.users.show | Admin\UserController@show | aucune | auth, EnsureManager | admin.users.show | AdminWorkoutTest |
-| Formulaire de modification | GET /administration/comptes/{user}/edit | admin.users.edit | Admin\UserController@edit | aucune | auth, EnsureManager | admin.users.edit | aucun |
-| Modification de compte | PUT/PATCH /administration/comptes/{user} | admin.users.update | Admin\UserController@update | validation inline (`regles()`) | auth, EnsureManager | redirection vers la fiche du compte | AdminCompteTest |
-| Suppression de compte (refusée pour soi-même et pour le dernier manager) | DELETE /administration/comptes/{user} | admin.users.destroy | Admin\UserController@destroy | aucune | auth, EnsureManager | redirection vers la liste | AdminCompteTest |
-| Formulaire de workout pour un compte | GET /administration/comptes/{user}/workouts/create | admin.users.splits.create | Admin\UserController@createSplit | aucune | auth, EnsureManager | admin.users.create-split | aucun |
-| Création d'un workout pour un compte | POST /administration/comptes/{user}/workouts | admin.users.splits.store | Admin\UserController@storeSplit | EnregistrerWorkoutSplitRequest | auth, EnsureManager | redirection vers la fiche du workout | AdminWorkoutTest |
+| Fonctionnalité                                                           | Méthode et URL                                     | Nom de route              | Contrôleur@méthode                           | Form Request                    | Middleware / policy | Vue Blade ou page Vue                | Test             |
+| ------------------------------------------------------------------------ | -------------------------------------------------- | ------------------------- | -------------------------------------------- | ------------------------------- | ------------------- | ------------------------------------ | ---------------- |
+| Entrée de l'administration                                               | GET /administration                                | admin.index               | Route::redirect vers /administration/comptes | aucune                          | auth, EnsureManager | redirection                          | aucun            |
+| Liste des comptes                                                        | GET /administration/comptes                        | admin.users.index         | Admin\UserController@index                   | validation inline (`q`, `role`) | auth, EnsureManager | admin.users.index                    | AdminCompteTest  |
+| Formulaire de création de compte                                         | GET /administration/comptes/create                 | admin.users.create        | Admin\UserController@create                  | aucune                          | auth, EnsureManager | admin.users.create                   | aucun            |
+| Création de compte                                                       | POST /administration/comptes                       | admin.users.store         | Admin\UserController@store                   | validation inline (`regles()`)  | auth, EnsureManager | redirection vers la fiche du compte  | AdminWorkoutTest |
+| Fiche d'un compte                                                        | GET /administration/comptes/{user}                 | admin.users.show          | Admin\UserController@show                    | aucune                          | auth, EnsureManager | admin.users.show                     | AdminWorkoutTest |
+| Formulaire de modification                                               | GET /administration/comptes/{user}/edit            | admin.users.edit          | Admin\UserController@edit                    | aucune                          | auth, EnsureManager | admin.users.edit                     | aucun            |
+| Modification de compte                                                   | PUT/PATCH /administration/comptes/{user}           | admin.users.update        | Admin\UserController@update                  | validation inline (`regles()`)  | auth, EnsureManager | redirection vers la fiche du compte  | AdminCompteTest  |
+| Suppression de compte (refusée pour soi-même et pour le dernier manager) | DELETE /administration/comptes/{user}              | admin.users.destroy       | Admin\UserController@destroy                 | aucune                          | auth, EnsureManager | redirection vers la liste            | AdminCompteTest  |
+| Formulaire de workout pour un compte                                     | GET /administration/comptes/{user}/workouts/create | admin.users.splits.create | Admin\UserController@createSplit             | aucune                          | auth, EnsureManager | admin.users.create-split             | aucun            |
+| Création d'un workout pour un compte                                     | POST /administration/comptes/{user}/workouts       | admin.users.splits.store  | Admin\UserController@storeSplit              | EnregistrerWorkoutSplitRequest  | auth, EnsureManager | redirection vers la fiche du workout | AdminWorkoutTest |
 
 ### Interface Vue
 
-| Fonctionnalité | Méthode et URL | Nom de route | Contrôleur@méthode | Form Request | Middleware / policy | Vue Blade ou page Vue | Test |
-|---|---|---|---|---|---|---|---|
-| Coquille de la SPA (toute adresse sous /app) | GET /app/{path?} | spa | Route::view | aucune | aucun | spa ; pages Vue WorkoutList, WorkoutDetail, NotFound | aucun |
+| Fonctionnalité                               | Méthode et URL   | Nom de route | Contrôleur@méthode | Form Request | Middleware / policy | Vue Blade ou page Vue                                | Test  |
+| -------------------------------------------- | ---------------- | ------------ | ------------------ | ------------ | ------------------- | ---------------------------------------------------- | ----- |
+| Coquille de la SPA (toute adresse sous /app) | GET /app/{path?} | spa          | Route::view        | aucune       | aucun               | spa ; pages Vue WorkoutList, WorkoutDetail, NotFound | aucun |
 
 ### API
 
 Préfixe `/api` (fichier `routes/api.php`).
 
-| Fonctionnalité | Méthode et URL | Nom de route | Contrôleur@méthode | Form Request | Middleware / policy | Vue Blade ou page Vue | Test |
-|---|---|---|---|---|---|---|---|
-| Obtenir un jeton | POST /api/login | aucun | Api\SessionTokenController@store | validation inline (`email`, `password`) | throttle:6,1 | aucune (JSON ; jeton `api` expirant après 1 jour) | aucun |
-| Utilisateur courant | GET /api/me | aucun | closure | aucune | auth:sanctum | SessionStatus.vue (JSON `user.name`) | aucun |
-| Révoquer le jeton | POST /api/logout | aucun | Api\SessionTokenController@destroy | aucune | auth:sanctum | aucune (204) | aucun |
-| Liste des workouts publics (paginée par 10) | GET /api/workout-splits | api.workout-splits.index | Api\WorkoutSplitController@index | aucune | throttle:60,1 | WorkoutList.vue | WorkoutSplitApiTest |
-| Détail d'un workout public (404 si privé) | GET /api/workout-splits/{workout_split} | api.workout-splits.show | Api\WorkoutSplitController@show | aucune | throttle:60,1 | WorkoutDetail.vue | WorkoutSplitApiTest |
-| Création (201) | POST /api/workout-splits | api.workout-splits.store | Api\WorkoutSplitController@store | EnregistrerWorkoutSplitApiRequest (authorize : Gate create) | auth:sanctum, throttle:60,1 | aucune | WorkoutSplitApiTest |
-| Modification | PUT/PATCH /api/workout-splits/{workout_split} | api.workout-splits.update | Api\WorkoutSplitController@update | EnregistrerWorkoutSplitApiRequest (authorize : Gate update) | auth:sanctum, throttle:60,1 | aucune | WorkoutSplitApiTest |
-| Suppression (204) | DELETE /api/workout-splits/{workout_split} | api.workout-splits.destroy | Api\WorkoutSplitController@destroy | aucune | auth:sanctum, throttle:60,1, Gate delete dans le contrôleur | aucune | WorkoutSplitApiTest |
+| Fonctionnalité                              | Méthode et URL                                | Nom de route               | Contrôleur@méthode                 | Form Request                                                | Middleware / policy                                         | Vue Blade ou page Vue                             | Test                |
+| ------------------------------------------- | --------------------------------------------- | -------------------------- | ---------------------------------- | ----------------------------------------------------------- | ----------------------------------------------------------- | ------------------------------------------------- | ------------------- |
+| Obtenir un jeton                            | POST /api/login                               | aucun                      | Api\SessionTokenController@store   | validation inline (`email`, `password`)                     | throttle:6,1                                                | aucune (JSON ; jeton `api` expirant après 1 jour) | aucun               |
+| Utilisateur courant                         | GET /api/me                                   | aucun                      | closure                            | aucune                                                      | auth:sanctum                                                | SessionStatus.vue (JSON `user.name`)              | aucun               |
+| Révoquer le jeton                           | POST /api/logout                              | aucun                      | Api\SessionTokenController@destroy | aucune                                                      | auth:sanctum                                                | aucune (204)                                      | aucun               |
+| Liste des workouts publics (paginée par 10) | GET /api/workout-splits                       | api.workout-splits.index   | Api\WorkoutSplitController@index   | aucune                                                      | throttle:60,1                                               | WorkoutList.vue                                   | WorkoutSplitApiTest |
+| Détail d'un workout public (404 si privé)   | GET /api/workout-splits/{workout_split}       | api.workout-splits.show    | Api\WorkoutSplitController@show    | aucune                                                      | throttle:60,1                                               | WorkoutDetail.vue                                 | WorkoutSplitApiTest |
+| Création (201)                              | POST /api/workout-splits                      | api.workout-splits.store   | Api\WorkoutSplitController@store   | EnregistrerWorkoutSplitApiRequest (authorize : Gate create) | auth:sanctum, throttle:60,1                                 | aucune                                            | WorkoutSplitApiTest |
+| Modification                                | PUT/PATCH /api/workout-splits/{workout_split} | api.workout-splits.update  | Api\WorkoutSplitController@update  | EnregistrerWorkoutSplitApiRequest (authorize : Gate update) | auth:sanctum, throttle:60,1                                 | aucune                                            | WorkoutSplitApiTest |
+| Suppression (204)                           | DELETE /api/workout-splits/{workout_split}    | api.workout-splits.destroy | Api\WorkoutSplitController@destroy | aucune                                                      | auth:sanctum, throttle:60,1, Gate delete dans le contrôleur | aucune                                            | WorkoutSplitApiTest |
 
 ### Santé
 
-| Fonctionnalité | Méthode et URL | Nom de route | Contrôleur@méthode | Form Request | Middleware / policy | Vue Blade ou page Vue | Test |
-|---|---|---|---|---|---|---|---|
-| Point de contrôle (health check de Render) | GET /up | aucun (déclaré dans `bootstrap/app.php`) | route de santé du framework | aucune | aucun | aucune | aucun |
+| Fonctionnalité                             | Méthode et URL | Nom de route                             | Contrôleur@méthode          | Form Request | Middleware / policy | Vue Blade ou page Vue | Test  |
+| ------------------------------------------ | -------------- | ---------------------------------------- | --------------------------- | ------------ | ------------------- | --------------------- | ----- |
+| Point de contrôle (health check de Render) | GET /up        | aucun (déclaré dans `bootstrap/app.php`) | route de santé du framework | aucune       | aucun               | aucune                | aucun |
 
 ## 4. Sécurité
 
@@ -372,31 +372,31 @@ Deux rôles, définis par les constantes `User::ROLE_MEMBER` et `User::ROLE_MANA
 
 Policy découverte automatiquement par Laravel. Elle est utilisée par `Gate::authorize` dans les contrôleurs et par `authorize()` de `EnregistrerWorkoutSplitApiRequest`.
 
-| Méthode | Règle |
-|---|---|
+| Méthode  | Règle                                                                                                        |
+| -------- | ------------------------------------------------------------------------------------------------------------ |
 | `before` | renvoie `true` pour un manager, seulement sur `view`, `update` et `delete` ; sinon laisse décider la méthode |
-| `view` | workout public, ou propriétaire (un visiteur non connecté est possible) |
-| `update` | propriétaire |
-| `delete` | identique à `update` |
-| `save` | workout public |
-| `copy` | identique à `view` |
-| `train` | propriétaire (aucun contournement pour le manager) |
-| `create` | rôle `member` ou `manager` |
+| `view`   | workout public, ou propriétaire (un visiteur non connecté est possible)                                      |
+| `update` | propriétaire                                                                                                 |
+| `delete` | identique à `update`                                                                                         |
+| `save`   | workout public                                                                                               |
+| `copy`   | identique à `view`                                                                                           |
+| `train`  | propriétaire (aucun contournement pour le manager)                                                           |
+| `create` | rôle `member` ou `manager`                                                                                   |
 
 L'API publique ne montre que les workouts publics : `GET /api/workout-splits` filtre `is_public`, et `GET /api/workout-splits/{id}` répond 404 pour un workout privé, y compris à son propriétaire, pour ne pas révéler son existence. Les workouts privés se consultent dans l'interface web (policy `view`).
 
 ### Middlewares
 
-| Middleware | Rôle |
-|---|---|
-| `auth` | exige une session web |
-| `guest` | réservé aux visiteurs (inscription, connexion) |
-| `auth:sanctum` | exige un jeton ou une session pour l'API |
-| `EnsureManager` | réserve l'administration au rôle manager (403 sinon) |
-| `throttle:6,1` | 6 requêtes par minute sur `POST /connexion` et `POST /api/login` |
-| `throttle:60,1` | 60 requêtes par minute sur les routes API des workouts |
-| `SetLocale` | ajouté au groupe `web`, fixe la langue depuis la session |
-| CSRF | vérification du jeton CSRF du groupe `web` |
+| Middleware      | Rôle                                                             |
+| --------------- | ---------------------------------------------------------------- |
+| `auth`          | exige une session web                                            |
+| `guest`         | réservé aux visiteurs (inscription, connexion)                   |
+| `auth:sanctum`  | exige un jeton ou une session pour l'API                         |
+| `EnsureManager` | réserve l'administration au rôle manager (403 sinon)             |
+| `throttle:6,1`  | 6 requêtes par minute sur `POST /connexion` et `POST /api/login` |
+| `throttle:60,1` | 60 requêtes par minute sur les routes API des workouts           |
+| `SetLocale`     | ajouté au groupe `web`, fixe la langue depuis la session         |
+| CSRF            | vérification du jeton CSRF du groupe `web`                       |
 
 ### Validation et échappement
 
@@ -427,35 +427,35 @@ Toutes les pages Blade étendent `resources/views/layouts/app.blade.php` : `@yie
 
 ### Pages par dossier
 
-| Dossier | Pages |
-|---|---|
-| (racine) | accueil, recits, spa |
-| auth | login, register |
-| account | show |
-| workout-splits | index, create, edit, show, publics, `_form` |
-| workout-days | create, edit, `_form` |
-| exercises | create, edit, `_form` |
-| saved | index |
-| seance | show |
-| history | index, progress |
-| admin/users | index, create, edit, show, create-split, `_form` |
-| errors | 403, 404 |
-| layouts | app, `_nav-liens`, `_nav-compte` |
+| Dossier        | Pages                                            |
+| -------------- | ------------------------------------------------ |
+| (racine)       | accueil, recits, spa                             |
+| auth           | login, register                                  |
+| account        | show                                             |
+| workout-splits | index, create, edit, show, publics, `_form`      |
+| workout-days   | create, edit, `_form`                            |
+| exercises      | create, edit, `_form`                            |
+| saved          | index                                            |
+| seance         | show                                             |
+| history        | index, progress                                  |
+| admin/users    | index, create, edit, show, create-split, `_form` |
+| errors         | 403, 404                                         |
+| layouts        | app, `_nav-liens`, `_nav-compte`                 |
 
 ### Composants Blade anonymes
 
 Dossier `resources/views/components`. Les usages ont été vérifiés par recherche de `<x-nom`.
 
-| Composant | Props | Utilisé dans |
-|---|---|---|
-| champ | `name`, `label`, `type` ('text'), `value`, `aide`, `id` | formulaires : account/show, auth/login, auth/register, admin/users/_form, exercises/_form, workout-days/_form, workout-splits/_form |
-| carte-split | `split`, `avecAuteur` (faux par défaut) | accueil, admin/users/show, saved/index, workout-splits/index, workout-splits/publics |
-| icon | `name`, `size` (20), `label` (null) ; icônes Lucide en SVG inline | pratiquement toutes les vues et plusieurs composants |
-| logo | aucune | layouts/app |
-| logo-mark | `size` (32) | auth/login, auth/register, composant logo |
-| etat-vide | `icone` ('dumbbell' par défaut) | admin/users/index, admin/users/show, errors/403, errors/404, history/index, history/progress, saved/index, seance/show, workout-splits/index, workout-splits/publics, workout-splits/show |
-| bouton-sauvegarde | `split`, `sauvegarde` (faux par défaut) | saved/index, workout-splits/publics, workout-splits/show |
-| exercice-chiffres | `exercice` | seance/show, workout-splits/show |
+| Composant         | Props                                                             | Utilisé dans                                                                                                                                                                              |
+| ----------------- | ----------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| champ             | `name`, `label`, `type` ('text'), `value`, `aide`, `id`           | formulaires : account/show, auth/login, auth/register, admin/users/\_form, exercises/\_form, workout-days/\_form, workout-splits/\_form                                                   |
+| carte-split       | `split`, `avecAuteur` (faux par défaut)                           | accueil, admin/users/show, saved/index, workout-splits/index, workout-splits/publics                                                                                                      |
+| icon              | `name`, `size` (20), `label` (null) ; icônes Lucide en SVG inline | pratiquement toutes les vues et plusieurs composants                                                                                                                                      |
+| logo              | aucune                                                            | layouts/app                                                                                                                                                                               |
+| logo-mark         | `size` (32)                                                       | auth/login, auth/register, composant logo                                                                                                                                                 |
+| etat-vide         | `icone` ('dumbbell' par défaut)                                   | admin/users/index, admin/users/show, errors/403, errors/404, history/index, history/progress, saved/index, seance/show, workout-splits/index, workout-splits/publics, workout-splits/show |
+| bouton-sauvegarde | `split`, `sauvegarde` (faux par défaut)                           | saved/index, workout-splits/publics, workout-splits/show                                                                                                                                  |
+| exercice-chiffres | `exercice`                                                        | seance/show, workout-splits/show                                                                                                                                                          |
 
 ### Interface Vue
 
@@ -477,18 +477,18 @@ resources/js/
 
 Routes Vue (`createWebHistory('/app/')`) :
 
-| Chemin | Nom | Composant |
-|---|---|---|
-| `/` | workouts | WorkoutList |
-| `/workouts/:id` | workout | WorkoutDetail |
-| `/:pathMatch(.*)*` | aucun | NotFound |
+| Chemin             | Nom      | Composant     |
+| ------------------ | -------- | ------------- |
+| `/`                | workouts | WorkoutList   |
+| `/workouts/:id`    | workout  | WorkoutDetail |
+| `/:pathMatch(.*)*` | aucun    | NotFound      |
 
 Appels d'API :
 
-| Composant | Point d'API |
-|---|---|
-| WorkoutList.vue | GET /api/workout-splits |
-| WorkoutDetail.vue | GET /api/workout-splits/{id} |
+| Composant         | Point d'API                                                                       |
+| ----------------- | --------------------------------------------------------------------------------- |
+| WorkoutList.vue   | GET /api/workout-splits                                                           |
+| WorkoutDetail.vue | GET /api/workout-splits/{id}                                                      |
 | SessionStatus.vue | GET /api/me (une réponse 401 est ignorée : le visiteur voit un lien de connexion) |
 
 `spa.blade.php` étend le gabarit, charge `@vite('resources/js/spa.js')` dans la pile `scripts` et contient `<div id="app">`. Dans `workout-splits/publics.blade.php`, le bouton « Version Vue » mène à la route `spa` ; en sens inverse, `WorkoutList.vue` affiche un lien « Version classique » vers `/workouts-publics`.
@@ -524,17 +524,17 @@ Le fichier `public/hot` existe pendant `npm run dev` (les pages chargent alors l
 
 ### Dépendances (package.json)
 
-| Paquet | Version | Type |
-|---|---|---|
-| vue | ^3.5.47 | dépendance |
-| vue-router | ^5.6.1 | dépendance |
-| axios | ^1.22.0 | développement |
-| vite | ^7.0.7 | développement |
-| @vitejs/plugin-vue | ^6.1.1 | développement |
-| laravel-vite-plugin | ^2.0.0 | développement |
-| tailwindcss | ^4.0.0 | développement |
-| @tailwindcss/vite | ^4.0.0 | développement |
-| concurrently | ^9.0.1 | développement |
+| Paquet              | Version | Type          |
+| ------------------- | ------- | ------------- |
+| vue                 | ^3.5.47 | dépendance    |
+| vue-router          | ^5.6.1  | dépendance    |
+| axios               | ^1.22.0 | développement |
+| vite                | ^7.0.7  | développement |
+| @vitejs/plugin-vue  | ^6.1.1  | développement |
+| laravel-vite-plugin | ^2.0.0  | développement |
+| tailwindcss         | ^4.0.0  | développement |
+| @tailwindcss/vite   | ^4.0.0  | développement |
+| concurrently        | ^9.0.1  | développement |
 
 ## 7. Tests et CI
 
@@ -547,24 +547,24 @@ Le fichier `public/hot` existe pendant `npm run dev` (les pages chargent alors l
 
 ### Fichiers de tests
 
-| Fichier | Tests | Couverture | Auteur |
-|---|---|---|---|
-| Feature/ExampleTest | 1 | accueil accessible (squelette Laravel adapté avec RefreshDatabase) | Loïc |
-| Feature/CreationWorkoutSplitTest | 2 | création d'un workout (réussite, nom vide) | Loïc |
-| Feature/ModificationWorkoutSplitTest | 3 | modification (propriétaire, autre compte, visiteur) | Loïc |
-| Feature/InscriptionCaptchaTest | 2 | inscription avec reCAPTCHA simulé (refusé, accepté) | Loïc |
-| Feature/ProgrammeJsonTest | 2 | dépôt du fichier programme (accepté, invalide) | Loïc |
-| Feature/WorkoutSplitApiTest | 8 | API des workouts (chapitre 11) | Loïc |
-| Unit/ExampleTest | 1 | squelette Laravel | squelette Laravel |
-| Feature/SuppressionWorkoutSplitTest | 3 | suppression (propriétaire, autre compte, visiteur) | Claude Code, relu par Loïc |
-| Feature/ConsultationWorkoutSplitTest | 3 | consultation (public, privé, inexistant) | Claude Code, relu par Loïc |
-| Feature/ListeWorkoutSplitTest | 3 | liste (mes workouts, autre compte, visiteur) | Claude Code, relu par Loïc |
-| Feature/ExerciceTest | 6 | ajout, modification, suppression d'exercices | Claude Code, relu par Loïc |
-| Feature/AdminCompteTest | 6 | liste, modification et suppression de comptes, accès refusé | Claude Code, relu par Loïc |
-| Feature/AdminWorkoutTest | 7 | droits du manager (compte, fiche, workouts, exercice, membre refusé) | Claude Code, relu par Loïc |
-| Feature/ConnexionTest | 2 | connexion (bons identifiants, mauvais mot de passe) | Claude Code, relu par Loïc |
-| Feature/CompteTest | 4 | modification et suppression du compte, mauvais mot de passe, visiteur | Claude Code, relu par Loïc |
-| Unit/LectureProgrammeJsonTest | 6 | lecture du programme JSON (valide, sans jours, 15 jours, séries limites) | Claude Code, relu par Loïc |
+| Fichier                              | Tests | Couverture                                                               | Auteur                     |
+| ------------------------------------ | ----- | ------------------------------------------------------------------------ | -------------------------- |
+| Feature/ExampleTest                  | 1     | accueil accessible (squelette Laravel adapté avec RefreshDatabase)       | Loïc                       |
+| Feature/CreationWorkoutSplitTest     | 2     | création d'un workout (réussite, nom vide)                               | Loïc                       |
+| Feature/ModificationWorkoutSplitTest | 3     | modification (propriétaire, autre compte, visiteur)                      | Loïc                       |
+| Feature/InscriptionCaptchaTest       | 2     | inscription avec reCAPTCHA simulé (refusé, accepté)                      | Loïc                       |
+| Feature/ProgrammeJsonTest            | 2     | dépôt du fichier programme (accepté, invalide)                           | Loïc                       |
+| Feature/WorkoutSplitApiTest          | 8     | API des workouts (chapitre 11)                                           | Loïc                       |
+| Unit/ExampleTest                     | 1     | squelette Laravel                                                        | squelette Laravel          |
+| Feature/SuppressionWorkoutSplitTest  | 3     | suppression (propriétaire, autre compte, visiteur)                       | Claude Code, relu par Loïc |
+| Feature/ConsultationWorkoutSplitTest | 3     | consultation (public, privé, inexistant)                                 | Claude Code, relu par Loïc |
+| Feature/ListeWorkoutSplitTest        | 3     | liste (mes workouts, autre compte, visiteur)                             | Claude Code, relu par Loïc |
+| Feature/ExerciceTest                 | 6     | ajout, modification, suppression d'exercices                             | Claude Code, relu par Loïc |
+| Feature/AdminCompteTest              | 6     | liste, modification et suppression de comptes, accès refusé              | Claude Code, relu par Loïc |
+| Feature/AdminWorkoutTest             | 7     | droits du manager (compte, fiche, workouts, exercice, membre refusé)     | Claude Code, relu par Loïc |
+| Feature/ConnexionTest                | 2     | connexion (bons identifiants, mauvais mot de passe)                      | Claude Code, relu par Loïc |
+| Feature/CompteTest                   | 4     | modification et suppression du compte, mauvais mot de passe, visiteur    | Claude Code, relu par Loïc |
+| Unit/LectureProgrammeJsonTest        | 6     | lecture du programme JSON (valide, sans jours, 15 jours, séries limites) | Claude Code, relu par Loïc |
 
 ### Intégration continue
 
@@ -581,13 +581,13 @@ Render ne déploie la branche `main` que si ces vérifications passent (`autoDep
 
 ### Images Docker
 
-| | Dockerfile (développement et CI) | Dockerfile.prod (production) |
-|---|---|---|
-| Image de base | `php:8.2-apache` | étape `node:26-alpine` (nommée `frontend`), puis `php:8.2-apache` |
-| Extensions et paquets | `pdo_mysql`, `pdo_sqlite`, `mbstring`, module Apache `rewrite`, `unzip` | idem, plus `ca-certificates` et `git` |
-| Dépendances Composer | `composer install` avec les dépendances de développement | `composer install --no-dev` |
-| Compilation de Vue | non (faite à part : conteneur `node` ou étape de la CI) | oui : étape `node` (`npm ci`, `npm run build`), puis copie de `public/build` dans l'image |
-| Commande de démarrage | `apache2-foreground` | `./docker/entrypoint-prod.sh` |
+|                       | Dockerfile (développement et CI)                                        | Dockerfile.prod (production)                                                              |
+| --------------------- | ----------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| Image de base         | `php:8.2-apache`                                                        | étape `node:26-alpine` (nommée `frontend`), puis `php:8.2-apache`                         |
+| Extensions et paquets | `pdo_mysql`, `pdo_sqlite`, `mbstring`, module Apache `rewrite`, `unzip` | idem, plus `ca-certificates` et `git`                                                     |
+| Dépendances Composer  | `composer install` avec les dépendances de développement                | `composer install --no-dev`                                                               |
+| Compilation de Vue    | non (faite à part : conteneur `node` ou étape de la CI)                 | oui : étape `node` (`npm ci`, `npm run build`), puis copie de `public/build` dans l'image |
+| Commande de démarrage | `apache2-foreground`                                                    | `./docker/entrypoint-prod.sh`                                                             |
 
 Dans les deux cas, `docker/apache-vhost.conf` est copié comme site par défaut : `DocumentRoot /var/www/html/public`, `AllowOverride All`.
 
@@ -615,28 +615,28 @@ Variables d'environnement (noms seulement) :
 
 ## 9. Historique
 
-| Chapitre | Branche / étiquette | Période | Réalisation | Ce qui en reste aujourd'hui |
-|---|---|---|---|---|
-| Ch. 01 | projet-chapitre-01 | 2026-09-04 | Projet chapitre 01 (2 commits) : `index.php`, `recits.php`, README et dossier `MySQL/` (schéma SQL, diagramme, modèle MySQL Workbench) | Remplacé |
-| Ch. 02 | projet-chapitre-02 | 2026-08-28 à 2026-09-11 | Premier commit et SQL, puis PHP organisé en Controleurs, Modeles et Vues (accueil, récits, exercices), `config/bd.php`, `database/schema.sql`, gabarit et CSS | Remplacé |
-| Ch. 03 | projet-chapitre-03 | 2026-09-15 à 2026-09-18 | Routage, workout, jours, exercices ; routage frontal, CSRF, table `logged_sets`, formulaire d'ajout, suppression avec confirmation | Table `logged_sets` conservée (schéma) |
-| Ch. 04 | projet-chapitre-04 | 2026-09-29 | Conversion POO, MVC orienté objet, routeur, URL lisibles, authentification (PHP sans framework) | Remplacé par Laravel |
-| Ch. 05 | aucune branche ni étiquette | non applicable | Installation de l'environnement (Docker), faite en même temps que le chapitre 6, sur la branche projet-chapitre-06 | Voir chapitre 6 |
-| Ch. 06 | projet-chapitre-06 | 2026-10-06 à 2026-10-09 | Application PHP remplacée par Laravel, Docker Compose et MySQL, migrations du schéma SimpleWorkout, premier CI Laravel, récits utilisateurs | Base Docker, migrations `2026_10_06_*` et CI toujours en place |
-| Ch. 07 | projet-chapitre-07 | 2026-10-16 à 2026-10-22 | Relations Eloquent, factories, seeder, CRUD des workouts (contrôleur ressource, Form Request, vues), transaction « un seul workout actif », `public/css/app.css`, page des récits | CRUD et Form Request toujours en place (CSS réécrit plus tard) |
-| Ch. 08 | projet-chapitre-08 | 2026-10-29 | Colonne `program_path` et téléversement du programme JSON, page d'accueil avec workout actif, recherche JSON asynchrone (`RechercheWorkoutSplitController`, `public/js/recherche.js`), traductions fr/en et middleware `SetLocale` | Tout est toujours en place (programme JSON restauré et étendu, voir test-claude-code) |
-| Ch. 09 | projet-chapitre-09 | 2026-10-30 à 2026-11-03 | Colonne `role`, inscription avec reCAPTCHA côté serveur, connexion et déconnexion, workouts publics, Mon compte, middleware `EnsureManager` et page d'administration, `WorkoutSplitPolicy` et page 403 | Authentification, reCAPTCHA et `EnsureManager` en place ; policy réécrite et administration remplacée sur test-claude-code |
-| Hors chapitre | test-claude-code | 2026-11-03 à 2026-12-04 | Essai personnel avec Claude Code, hors des travaux remis (détail ci-dessous) | Fusionné dans main par le commit bec12bf, sans les tests écrits par Claude Code |
-| Ch. 10 | projet-final | 2026-12-04 à 2026-12-05 | Tests et CI : `phpunit.xml` (SQLite isolée), `TestCase`, `ExampleTest`, CI Unit/Feature, tests écrits par Loïc (Création, Modification, InscriptionCaptcha, ProgrammeJson), tests produits avec Claude Code puis relus (Suppression bee3a9d, Consultation, Liste, Exercice, AdminCompte, AdminWorkout, Connexion, Compte, Unit/LectureProgrammeJson), `.claude/settings.json` (sandbox strict, secrets bloqués) | En place |
-| Ch. 11 | projet-final | 2026-12-05 à 2026-12-06 | API Sanctum, faite par Loïc, sans Claude Code, avec Claude (app) comme guide : installation de Sanctum, `HasApiTokens`, `Api\WorkoutSplitController`, `WorkoutSplitResource`, `EnregistrerWorkoutSplitApiRequest`, `SessionTokenController` (connexion et déconnexion par jeton), collection Postman (`testpostman/`), `WorkoutSplitApiTest`, contrat dans le README | En place |
-| Ch. 12 | projet-final | 2026-12-06 | Vue, fait par Loïc, sans Claude Code, avec Claude (app) comme guide : service node, coquille Vue, routeur, client axios, route de repli `/app`, pages des workouts publics, compte connecté (`/api/me`, `statefulApi`), compilation de Vue dans le CI, intégration au gabarit et bouton « Version Vue » | En place |
-| Ch. 13 | projet-final | 2026-12-06 | Déploiement, fait par Loïc, sans Claude Code, avec Claude (app) comme guide : `Dockerfile.prod`, `entrypoint-prod.sh`, `.dockerignore`, `forceScheme` https, `render.yaml`, Render et MySQL filess.io | En place |
+| Chapitre      | Branche / étiquette         | Période                 | Réalisation                                                                                                                                                                                                                                                                                                                                                                                                     | Ce qui en reste aujourd'hui                                                                                                |
+| ------------- | --------------------------- | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| Ch. 01        | projet-chapitre-01          | 2026-09-04              | Projet chapitre 01 (2 commits) : `index.php`, `recits.php`, README et dossier `MySQL/` (schéma SQL, diagramme, modèle MySQL Workbench)                                                                                                                                                                                                                                                                          | Remplacé                                                                                                                   |
+| Ch. 02        | projet-chapitre-02          | 2026-08-28 à 2026-09-11 | Premier commit et SQL, puis PHP organisé en Controleurs, Modeles et Vues (accueil, récits, exercices), `config/bd.php`, `database/schema.sql`, gabarit et CSS                                                                                                                                                                                                                                                   | Remplacé                                                                                                                   |
+| Ch. 03        | projet-chapitre-03          | 2026-09-15 à 2026-09-18 | Routage, workout, jours, exercices ; routage frontal, CSRF, table `logged_sets`, formulaire d'ajout, suppression avec confirmation                                                                                                                                                                                                                                                                              | Table `logged_sets` conservée (schéma)                                                                                     |
+| Ch. 04        | projet-chapitre-04          | 2026-09-29              | Conversion POO, MVC orienté objet, routeur, URL lisibles, authentification (PHP sans framework)                                                                                                                                                                                                                                                                                                                 | Remplacé par Laravel                                                                                                       |
+| Ch. 05        | aucune branche ni étiquette | non applicable          | Installation de l'environnement (Docker), faite en même temps que le chapitre 6, sur la branche projet-chapitre-06                                                                                                                                                                                                                                                                                              | Voir chapitre 6                                                                                                            |
+| Ch. 06        | projet-chapitre-06          | 2026-10-06 à 2026-10-09 | Application PHP remplacée par Laravel, Docker Compose et MySQL, migrations du schéma SimpleWorkout, premier CI Laravel, récits utilisateurs                                                                                                                                                                                                                                                                     | Base Docker, migrations `2026_10_06_*` et CI toujours en place                                                             |
+| Ch. 07        | projet-chapitre-07          | 2026-10-16 à 2026-10-22 | Relations Eloquent, factories, seeder, CRUD des workouts (contrôleur ressource, Form Request, vues), transaction « un seul workout actif », `public/css/app.css`, page des récits                                                                                                                                                                                                                               | CRUD et Form Request toujours en place (CSS réécrit plus tard)                                                             |
+| Ch. 08        | projet-chapitre-08          | 2026-10-29              | Colonne `program_path` et téléversement du programme JSON, page d'accueil avec workout actif, recherche JSON asynchrone (`RechercheWorkoutSplitController`, `public/js/recherche.js`), traductions fr/en et middleware `SetLocale`                                                                                                                                                                              | Tout est toujours en place (programme JSON restauré et étendu, voir test-claude-code)                                      |
+| Ch. 09        | projet-chapitre-09          | 2026-10-30 à 2026-11-03 | Colonne `role`, inscription avec reCAPTCHA côté serveur, connexion et déconnexion, workouts publics, Mon compte, middleware `EnsureManager` et page d'administration, `WorkoutSplitPolicy` et page 403                                                                                                                                                                                                          | Authentification, reCAPTCHA et `EnsureManager` en place ; policy réécrite et administration remplacée sur test-claude-code |
+| Hors chapitre | test-claude-code            | 2026-11-03 à 2026-12-04 | Essai personnel avec Claude Code, hors des travaux remis (détail ci-dessous)                                                                                                                                                                                                                                                                                                                                    | Fusionné dans main par le commit bec12bf, sans les tests écrits par Claude Code                                            |
+| Ch. 10        | projet-final                | 2026-12-04 à 2026-12-05 | Tests et CI : `phpunit.xml` (SQLite isolée), `TestCase`, `ExampleTest`, CI Unit/Feature, tests écrits par Loïc (Création, Modification, InscriptionCaptcha, ProgrammeJson), tests produits avec Claude Code puis relus (Suppression bee3a9d, Consultation, Liste, Exercice, AdminCompte, AdminWorkout, Connexion, Compte, Unit/LectureProgrammeJson), `.claude/settings.json` (sandbox strict, secrets bloqués) | En place                                                                                                                   |
+| Ch. 11        | projet-final                | 2026-12-05 à 2026-12-06 | API Sanctum : installation de Sanctum, `HasApiTokens`, `Api\WorkoutSplitController`, `WorkoutSplitResource`, `EnregistrerWorkoutSplitApiRequest`, `SessionTokenController` (connexion et déconnexion par jeton), collection Postman (`testpostman/`), `WorkoutSplitApiTest`, contrat dans le README                                                                                                             | En place                                                                                                                   |
+| Ch. 12        | projet-final                | 2026-12-06              | Vue, service node, coquille Vue, routeur, client axios, route de repli `/app`, pages des workouts publics, compte connecté (`/api/me`, `statefulApi`), compilation de Vue dans le CI, intégration au gabarit et bouton « Version Vue »                                                                                                                                                                          | En place                                                                                                                   |
+| Ch. 13        | projet-final                | 2026-12-06              | Déploiement : `Dockerfile.prod`, `entrypoint-prod.sh`, `.dockerignore`, `forceScheme` https, `render.yaml`, Render et MySQL filess.io                                                                                                                                                                                                                                                                           | En place                                                                                                                   |
 
 Contenu de la branche test-claude-code (d'après la section « Réalisé avec Claude Code » du README au commit 85d5437) : thème sombre et `public/css/app.css` réécrit, mise en page responsive, logo SVG, icônes Lucide, police Barlow Condensed, composants Blade, vues refaites, pages 403 et 404 ; CRUD et réordonnancement des jours et des exercices ; workout actif et workout du jour ; workouts publics ou privés, sauvegarde et copie ; séance, historique et progression ; Mon compte modifiable et supprimable ; administration complète (`Admin\UserController` remplace `AdministrationController`) ; 3 migrations (`is_public` et `description`, `weight` et `rest_seconds`, `saved_workouts`) ; `WorkoutSplitPolicy` réécrite ; Form Requests ; traductions ; tests (non fusionnés) ; programme JSON du chapitre 8 restauré depuis le code de main puis amélioré (zone de dépôt, résumé lisible, import en jours et exercices via `app/Support/ProgrammeJson.php`).
 
 ### Utilisation de Claude Code
 
-Claude Code a servi à deux endroits : la branche test-claude-code (liste ci-dessus), fusionnée dans main sans ses tests, et les 9 fichiers de tests du chapitre 10 (SuppressionWorkoutSplitTest, ConsultationWorkoutSplitTest, ListeWorkoutSplitTest, ExerciceTest, AdminCompteTest, AdminWorkoutTest, ConnexionTest, CompteTest, Unit/LectureProgrammeJsonTest), relus par Loïc. Les chapitres 11 à 13 (API, Vue, déploiement) ont été faits par Loïc, sans Claude Code, avec Claude (app) comme guide ; tout le reste est attribué à Loïc. Le détail de l'exemple d'utilisation figure dans le README, section « Utilisation d'un agent IA ».
+Claude Code a servi à deux endroits : la branche test-claude-code (liste ci-dessus), fusionnée dans main sans ses tests, et les 9 fichiers de tests du chapitre 10 (SuppressionWorkoutSplitTest, ConsultationWorkoutSplitTest, ListeWorkoutSplitTest, ExerciceTest, AdminCompteTest, AdminWorkoutTest, ConnexionTest, CompteTest, Unit/LectureProgrammeJsonTest), relus par Loïc. Le détail de l'exemple d'utilisation figure dans le README, section « Utilisation d'un agent IA ».
 
 ## 10. Limites connues
 
