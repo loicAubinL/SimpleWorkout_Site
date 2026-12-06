@@ -1,16 +1,11 @@
-<!doctype html>
-<html lang="{{ app()->getLocale() }}">
+@extends('layouts.app')
 
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>SimpleWorkout</title>
-    <link rel="stylesheet" href="{{ asset('css/app.css') }}">
-    @vite('resources/js/spa.js')
-</head>
+@section('title', __('interface.public_workouts'))
 
-<body>
-    <div id="app"></div>
-</body>
+@push('scripts')
+@vite('resources/js/spa.js')
+@endpush
 
-</html>
+@section('content')
+<div id="app"></div>
+@endsection

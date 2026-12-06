@@ -3,11 +3,9 @@ import SessionStatus from "./components/SessionStatus.vue";
 </script>
 
 <template>
-    <nav>
-        <RouterLink :to="{ name: 'workouts' }">Workouts publics</RouterLink>
+    <div class="section-titre">
+        <span class="badge badge-accent">Interface Vue</span>
         <SessionStatus />
-    </nav>
-    <main>
-        <RouterView />
-    </main>
+    </div>
+    <RouterView />
 </template>
