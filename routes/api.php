@@ -2,10 +2,21 @@
 
 use App\Http\Controllers\Api\WorkoutSplitController;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Http\Request;
 use App\Http\Controllers\Api\SessionTokenController;
 
 Route::post('login', [SessionTokenController::class, 'store'])
     ->middleware('throttle:6,1');
+
+Route::get('/me', function (Request $request) {
+    $user = $request->user();
+
+    return response()->json([
+        'user' => [
+            'name' => $user->name,
+        ],
+    ]);
+})->middleware('auth:sanctum');
 
 Route::post('logout', [SessionTokenController::class, 'destroy'])
     ->middleware('auth:sanctum');
