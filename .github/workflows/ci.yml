@@ -15,6 +15,13 @@ jobs:
         suite: [Unit, Feature]
     steps:
       - uses: actions/checkout@v7
+      - name: Compiler l'interface Vue
+        run: >-
+          docker run --rm
+          --volume "${{ github.workspace }}:/workspace"
+          --workdir /workspace
+          node:26-alpine
+          sh -c "npm ci && npm run build"
       - name: Construire l'image
         run: docker build -t application-laravel:${{ github.sha }} .
       - name: Exécuter les tests

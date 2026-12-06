@@ -11,3 +11,5 @@ storage/framework/sessions/*
 storage/framework/views/*
 public/storage
 storage/framework/testing/
+public/build
+public/hot
