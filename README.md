@@ -25,9 +25,6 @@ Copy-Item .env.example .env
 
 > Sur macOS ou Linux : `cp .env.example .env`
 
-> `SANCTUM_STATEFUL_DOMAINS` doit contenir le domaine de la page (en local : `localhost:8080`, valeur de
-> `.env.example`) pour que l'interface Vue utilise la session Sanctum.
-
 Vérifier les valeurs de `.env` (base de données, identifiants, clés reCAPTCHA), puis :
 
 ```powershell
@@ -41,6 +38,17 @@ docker compose exec app php artisan storage:link
 
 > `key:generate` seulement à la première installation.
 > `storage:link` rend accessibles les fichiers programme JSON téléversés.
+> `SANCTUM_STATEFUL_DOMAINS` doit contenir le domaine de la page (en local : `localhost:8080`, valeur de
+> `.env.example`) pour que l'interface Vue utilise la session Sanctum.
+
+Compiler l'interface Vue (`public/build/` n'est pas dans Git : sans cette étape, `/app` ne s'affiche pas) :
+
+```bash
+docker compose run --rm --user "$(id -u):$(id -g)" node npm ci
+docker compose run --rm --user "$(id -u):$(id -g)" node npm run build
+```
+
+> Sous PowerShell, retirer l'option `--user "$(id -u):$(id -g)"`.
 
 #### Sous WSL : erreur de permissions sur storage/
 
@@ -69,11 +77,11 @@ avec leurs jours et exercices, un workout sauvegardé et six semaines d'historiq
 
 Après le seeder (mot de passe : `password`) :
 
-| Courriel                   | Rôle      | Contenu                                                                       |
-| -------------------------- | --------- | ----------------------------------------------------------------------------- |
+| Courriel                   | Rôle      | Contenu                                                                        |
+| -------------------------- | --------- | ------------------------------------------------------------------------------ |
 | `demo@example.test`        | `member`  | Split actif PPL (public), Full Body débutant (privé), historique, 1 sauvegarde |
-| `alex@example.test`        | `member`  | Upper / Lower et Bras express (publics), un workout privé                     |
-| `responsable@example.test` | `manager` | Accès à `/administration`                                                     |
+| `alex@example.test`        | `member`  | Upper / Lower et Bras express (publics), un workout privé                      |
+| `responsable@example.test` | `manager` | Accès à `/administration`                                                      |
 
 Ces comptes n'existent qu'en local (seeder). Aucun compte de production n'est documenté ici.
 
@@ -90,12 +98,7 @@ Le service `node` de `compose.yaml` (image `node:26-alpine`, port 5173) est dans
 il n'est pas lancé par `docker compose up`.
 
 L'option `--user` évite que les fichiers créés appartiennent à root sous WSL.
-
-Installer les dépendances (À CONFIRMER) :
-
-```bash
-docker compose run --rm --user "$(id -u):$(id -g)" node npm ci
-```
+Les dépendances sont installées avec `npm ci` (voir Installation), selon `package-lock.json`.
 
 Développement (Vite, rechargement à chaud) :
 
@@ -129,24 +132,24 @@ docker compose exec app php artisan test
 Les tests utilisent une base SQLite en mémoire (`phpunit.xml`) : la base MySQL n'est pas touchée.
 Résultat actuel : 59 tests, 138 assertions (7 Unit, 52 Feature).
 
-| Fichier                                | Tests | Ce qui est vérifié                                                                  |
-| -------------------------------------- | ----- | ----------------------------------------------------------------------------------- |
-| Unit/ExampleTest                       | 1     | exemple Laravel                                                                     |
-| Unit/LectureProgrammeJsonTest          | 6     | validation de la structure d'un programme JSON (14 jours max, séries 1 à 20)       |
-| Feature/AdminCompteTest                | 6     | gestion des comptes par un manager ; refus pour membre et visiteur                  |
-| Feature/AdminWorkoutTest               | 7     | un manager crée, voit, modifie, supprime le workout ou l'exercice d'un autre compte |
-| Feature/CompteTest                     | 4     | modification et suppression de son compte (mot de passe requis)                     |
-| Feature/ConnexionTest                  | 2     | connexion, mauvais mot de passe refusé                                              |
-| Feature/ConsultationWorkoutSplitTest   | 3     | workout public visible, privé refusé, 404                                           |
-| Feature/CreationWorkoutSplitTest       | 2     | création, nom vide refusé                                                           |
-| Feature/ExampleTest                    | 1     | la page d'accueil répond                                                            |
-| Feature/ExerciceTest                   | 6     | ajout, modification, suppression d'exercice ; refus pour un autre compte            |
-| Feature/InscriptionCaptchaTest         | 2     | inscription avec reCAPTCHA refusé / accepté (HTTP simulé)                           |
-| Feature/ListeWorkoutSplitTest          | 3     | liste de mes workouts seulement ; visiteur refusé                                   |
-| Feature/ModificationWorkoutSplitTest   | 3     | propriétaire, autre compte (403), visiteur                                          |
-| Feature/ProgrammeJsonTest              | 2     | téléversement d'un programme JSON valide / invalide                                 |
-| Feature/SuppressionWorkoutSplitTest    | 3     | propriétaire, autre compte (403), visiteur                                          |
-| Feature/WorkoutSplitApiTest            | 8     | API : liste publique, 404, 401/403, création, modification, suppression, 422        |
+| Fichier                              | Tests | Ce qui est vérifié                                                                  |
+| ------------------------------------ | ----- | ----------------------------------------------------------------------------------- |
+| Unit/ExampleTest                     | 1     | exemple Laravel                                                                     |
+| Unit/LectureProgrammeJsonTest        | 6     | validation de la structure d'un programme JSON (14 jours max, séries 1 à 20)        |
+| Feature/AdminCompteTest              | 6     | gestion des comptes par un manager ; refus pour membre et visiteur                  |
+| Feature/AdminWorkoutTest             | 7     | un manager crée, voit, modifie, supprime le workout ou l'exercice d'un autre compte |
+| Feature/CompteTest                   | 4     | modification et suppression de son compte (mot de passe requis)                     |
+| Feature/ConnexionTest                | 2     | connexion, mauvais mot de passe refusé                                              |
+| Feature/ConsultationWorkoutSplitTest | 3     | workout public visible, privé refusé, 404                                           |
+| Feature/CreationWorkoutSplitTest     | 2     | création, nom vide refusé                                                           |
+| Feature/ExampleTest                  | 1     | la page d'accueil répond                                                            |
+| Feature/ExerciceTest                 | 6     | ajout, modification, suppression d'exercice ; refus pour un autre compte            |
+| Feature/InscriptionCaptchaTest       | 2     | inscription avec reCAPTCHA refusé / accepté (HTTP simulé)                           |
+| Feature/ListeWorkoutSplitTest        | 3     | liste de mes workouts seulement ; visiteur refusé                                   |
+| Feature/ModificationWorkoutSplitTest | 3     | propriétaire, autre compte (403), visiteur                                          |
+| Feature/ProgrammeJsonTest            | 2     | téléversement d'un programme JSON valide / invalide                                 |
+| Feature/SuppressionWorkoutSplitTest  | 3     | propriétaire, autre compte (403), visiteur                                          |
+| Feature/WorkoutSplitApiTest          | 8     | API : liste publique, 404, 401/403, création, modification, suppression, 422        |
 
 Lancer un seul fichier :
 
@@ -339,11 +342,14 @@ RECAPTCHA_SECRET_KEY=
 
 Puis : `docker compose exec app php artisan config:clear`
 
+En production, une paire de clés distincte autorise le domaine `simpleworkout.onrender.com`.
+Ses valeurs sont saisies seulement dans Render.
+
 ## Arrêt
 
 ```powershell
-docker compose down
-docker compose up -d
+docker compose down     # arrêter les conteneurs
+docker compose up -d    # les redémarrer
 ```
 
 `docker compose down -v` supprime aussi les données MySQL : à éviter sauf pour repartir d'une base vide.
