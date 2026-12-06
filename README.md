@@ -7,6 +7,8 @@ En local, l'application tourne dans Docker Compose (PHP 8.2, Apache, MySQL 8.4).
 protégée par Sanctum et une interface Vue sur `/app`.
 En production : https://simpleworkout.onrender.com
 
+Architecture détaillée : [docs/architecture.md](docs/architecture.md)
+
 ## Prérequis et installation
 
 Prérequis :
