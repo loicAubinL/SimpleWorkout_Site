@@ -156,6 +156,7 @@ return [
     'exercise_created' => 'Exercice ajouté.',
     'exercise_updated' => 'Exercice modifié.',
     'exercise_deleted' => 'Exercice supprimé.',
+    'vue_version' => 'Version Vue',
 
     // Workouts publics, sauvegardés, copie
     'community' => 'Communauté',

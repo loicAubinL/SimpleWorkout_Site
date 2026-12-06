@@ -156,6 +156,7 @@ return [
     'exercise_created' => 'Exercise added.',
     'exercise_updated' => 'Exercise updated.',
     'exercise_deleted' => 'Exercise deleted.',
+    'vue_version' => 'Vue version',
 
     // Public, saved, copy
     'community' => 'Community',

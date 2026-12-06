@@ -54,12 +54,16 @@
     --info: #6cb6ff;
 
     --police-titre: "Barlow Condensed", "Arial Narrow", system-ui, sans-serif;
-    --police-texte: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    --police-chiffres: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace;
+    --police-texte:
+        system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial,
+        sans-serif;
+    --police-chiffres:
+        ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace;
 
     --rayon: 12px;
     --rayon-petit: 8px;
-    --ombre: 0 1px 0 rgb(255 255 255 / 0.03) inset, 0 8px 24px rgb(0 0 0 / 0.25);
+    --ombre:
+        0 1px 0 rgb(255 255 255 / 0.03) inset, 0 8px 24px rgb(0 0 0 / 0.25);
     --largeur: 1120px;
     --transition: 150ms ease;
 }
@@ -212,7 +216,9 @@ svg {
     font-weight: 500;
     font-size: 0.95rem;
     white-space: nowrap;
-    transition: color var(--transition), background var(--transition);
+    transition:
+        color var(--transition),
+        background var(--transition);
 }
 
 .nav-lien:hover {
@@ -347,6 +353,11 @@ main {
     margin: 0;
 }
 
+/* Bouton qui bascule entre la version Blade et la version Vue */
+.lien-version {
+    align-self: flex-start;
+}
+
 .entete-page .surtitre,
 .surtitre {
     display: block;
@@ -437,7 +448,11 @@ button.bouton,
     text-decoration: none;
     white-space: nowrap;
     cursor: pointer;
-    transition: background var(--transition), border-color var(--transition), color var(--transition), transform var(--transition);
+    transition:
+        background var(--transition),
+        border-color var(--transition),
+        color var(--transition),
+        transform var(--transition);
 }
 
 .bouton:hover {
@@ -547,7 +562,9 @@ button.bouton,
     display: flex;
     flex-direction: column;
     gap: 0.75rem;
-    transition: border-color var(--transition), transform var(--transition);
+    transition:
+        border-color var(--transition),
+        transform var(--transition);
 }
 
 .carte-split:hover {
@@ -892,7 +909,9 @@ textarea {
     background: var(--surface-2);
     color: var(--texte);
     font: inherit;
-    transition: border-color var(--transition), box-shadow var(--transition);
+    transition:
+        border-color var(--transition),
+        box-shadow var(--transition);
 }
 
 textarea {
@@ -1092,7 +1111,11 @@ th.nombre {
     border-radius: calc(var(--rayon) + 4px);
     border: 1px solid var(--bordure);
     background:
-        radial-gradient(120% 140% at 100% 0%, rgb(198 244 50 / 0.16), transparent 55%),
+        radial-gradient(
+            120% 140% at 100% 0%,
+            rgb(198 244 50 / 0.16),
+            transparent 55%
+        ),
         var(--surface);
 }
 

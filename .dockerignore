@@ -10,3 +10,9 @@ storage/framework/cache/*
 storage/framework/sessions/*
 storage/framework/views/*
 public/storage
+storage/framework/testing/
+public/build
+public/hot
+storage/app/public/*
+storage/app/private/*
+.phpunit.result.cache

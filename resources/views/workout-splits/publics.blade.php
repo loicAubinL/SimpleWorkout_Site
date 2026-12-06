@@ -9,7 +9,9 @@
         <h1>{{ __('interface.public_workouts') }}</h1>
         <p class="sous-titre">{{ __('interface.public_workouts_text') }}</p>
     </div>
+    <a href="{{ route('spa') }}" class="bouton bouton-petit bouton-secondaire lien-version">{{ __('interface.vue_version') }}</a>
 </div>
+
 
 <form method="get" action="{{ route('workouts.publics') }}" class="recherche-barre" role="search">
     <label for="q" class="sr-only">{{ __('interface.search_public') }}</label>

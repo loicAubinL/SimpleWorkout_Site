@@ -25,6 +25,7 @@ use Illuminate\Validation\Rule;
 | Pages publiques
 |--------------------------------------------------------------------------
 */
+
 Route::get('/', AccueilController::class)->name('accueil');
 
 Route::get('/workouts-publics', WorkoutPublicController::class)->name('workouts.publics');
@@ -129,3 +130,18 @@ Route::middleware(['auth', EnsureManager::class])
         Route::get('/comptes/{user}/workouts/create', [UserController::class, 'createSplit'])->name('users.splits.create');
         Route::post('/comptes/{user}/workouts', [UserController::class, 'storeSplit'])->name('users.splits.store');
     });
+
+
+/*
+|--------------------------------------------------------------------------
+| Interface Vue (SPA)
+|--------------------------------------------------------------------------
+| Renvoie la coquille spa.blade.php pour toute adresse sous /app.
+| Vue Router choisit ensuite la page à afficher (liste, détail, introuvable).
+*/
+Route::view('/app/{path?}', 'spa')
+    ->where('path', '.*')
+    ->name('spa');
+Route::view('/app/{path?}', 'spa')
+    ->where('path', '.*')
+    ->name('spa');

@@ -1,0 +1,42 @@
+services:
+  - type: web
+    name: simpleworkout
+    runtime: docker
+    plan: free
+    branch: main
+    dockerfilePath: ./Dockerfile.prod
+    autoDeployTrigger: checksPass
+    healthCheckPath: /up
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: APP_KEY
+        sync: false
+      - key: APP_DEBUG
+        value: "false"
+      - key: LOG_LEVEL
+        value: warning
+      - key: APP_URL
+        sync: false
+      - key: SESSION_SECURE_COOKIE
+        value: "true"
+      - key: SANCTUM_STATEFUL_DOMAINS
+        sync: false
+      - key: DB_CONNECTION
+        value: mysql
+      - key: DB_HOST
+        sync: false
+      - key: DB_PORT
+        sync: false
+      - key: DB_DATABASE
+        sync: false
+      - key: DB_USERNAME
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: RECAPTCHA_SITE_KEY
+        sync: false
+      - key: RECAPTCHA_SECRET_KEY
+        sync: false
+      - key: LOG_CHANNEL
+        value: stderr
