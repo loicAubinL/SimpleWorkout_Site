@@ -112,12 +112,12 @@ docker compose exec app php artisan storage:link
 
 ### Migrations et données de démonstration
 
-| Commande | Effet |
-| --- | --- |
-| `docker compose exec app php artisan migrate` | Applique les nouvelles migrations (garde les données) |
-| `docker compose exec app php artisan db:seed` | Ajoute les données de démo (sur une base vide) |
-| `docker compose exec app php artisan migrate:fresh --seed` | **Efface toute la base**, puis recrée tables et démo |
-| `docker compose exec app php artisan migrate:status` | État des migrations |
+| Commande                                                   | Effet                                                 |
+| ---------------------------------------------------------- | ----------------------------------------------------- |
+| `docker compose exec app php artisan migrate`              | Applique les nouvelles migrations (garde les données) |
+| `docker compose exec app php artisan db:seed`              | Ajoute les données de démo (sur une base vide)        |
+| `docker compose exec app php artisan migrate:fresh --seed` | **Efface toute la base**, puis recrée tables et démo  |
+| `docker compose exec app php artisan migrate:status`       | État des migrations                                   |
 
 Le seeder crée trois comptes, des splits réalistes (Push Pull Legs, Upper / Lower, Full Body, etc.)
 avec leurs jours et exercices, un workout sauvegardé et six semaines d'historique de séances pour le compte démo.
@@ -130,11 +130,11 @@ avec leurs jours et exercices, un workout sauvegardé et six semaines d'historiq
 
 Après le seeder (mot de passe : `password`) :
 
-| Courriel                   | Rôle        | Contenu                                                                 |
-| -------------------------- | ----------- | ----------------------------------------------------------------------- |
-| `demo@example.test`        | Membre      | Split actif PPL (public), Full Body (privé), historique, 1 sauvegarde   |
-| `alex@example.test`        | Membre      | Upper / Lower et Bras express (publics), un workout privé               |
-| `responsable@example.test` | Responsable | Accès à `/administration`                                               |
+| Courriel                   | Rôle        | Contenu                                                               |
+| -------------------------- | ----------- | --------------------------------------------------------------------- |
+| `demo@example.test`        | Membre      | Split actif PPL (public), Full Body (privé), historique, 1 sauvegarde |
+| `alex@example.test`        | Membre      | Upper / Lower et Bras express (publics), un workout privé             |
+| `responsable@example.test` | Responsable | Accès à `/administration`                                             |
 
 ## Utilisation
 
@@ -157,15 +157,15 @@ docker compose exec app php artisan test
 Sur la branche `test-claude-code` : 50 tests (49 Feature, 1 Unit), sur SQLite en mémoire, sans toucher
 aux données MySQL. Ils couvrent le comportement serveur :
 
-| Fichier | Ce qui est testé |
-| --- | --- |
-| `AuthTest` | Inscription avec reCAPTCHA (valide et refusé), rôle non modifiable à l'inscription, connexion et déconnexion, redirection du visiteur |
-| `WorkoutTest` | CRUD de ses workouts, validation, un seul workout actif, 403 pour un autre membre, workout privé invisible, page publique et recherche, valeurs échappées, recherche JSON |
-| `JourExerciceTest` | CRUD des jours et des exercices, validation, aucun accès pour un autre membre |
-| `SauvegardeCopieTest` | Sauvegarder / retirer, refus pour le workout privé d'un autre, workout redevenu privé retiré des sauvegardes, copie complète, privée et modifiable |
-| `SeanceTest` | Workout du jour, enregistrer et supprimer une série, validation, avancement du cycle, aucun accès aux séances et séries d'un autre, historique et progression |
-| `CompteAdminTest` | Modifier son profil et son mot de passe, supprimer son compte, administration interdite aux membres, CRUD des comptes, garde-fous du responsable, gestion des workouts de tous |
-| `ProgrammeTest` | Téléverser, remplacer et retirer le fichier JSON, refus d'un JSON invalide ou d'un `.txt`, 403 pour un autre membre, copie sans fichier, import des jours et exercices (positions, refus d'un format non reconnu ou sans fichier) |
+| Fichier               | Ce qui est testé                                                                                                                                                                                                                  |
+| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `AuthTest`            | Inscription avec reCAPTCHA (valide et refusé), rôle non modifiable à l'inscription, connexion et déconnexion, redirection du visiteur                                                                                             |
+| `WorkoutTest`         | CRUD de ses workouts, validation, un seul workout actif, 403 pour un autre membre, workout privé invisible, page publique et recherche, valeurs échappées, recherche JSON                                                         |
+| `JourExerciceTest`    | CRUD des jours et des exercices, validation, aucun accès pour un autre membre                                                                                                                                                     |
+| `SauvegardeCopieTest` | Sauvegarder / retirer, refus pour le workout privé d'un autre, workout redevenu privé retiré des sauvegardes, copie complète, privée et modifiable                                                                                |
+| `SeanceTest`          | Workout du jour, enregistrer et supprimer une série, validation, avancement du cycle, aucun accès aux séances et séries d'un autre, historique et progression                                                                     |
+| `CompteAdminTest`     | Modifier son profil et son mot de passe, supprimer son compte, administration interdite aux membres, CRUD des comptes, garde-fous du responsable, gestion des workouts de tous                                                    |
+| `ProgrammeTest`       | Téléverser, remplacer et retirer le fichier JSON, refus d'un JSON invalide ou d'un `.txt`, 403 pour un autre membre, copie sans fichier, import des jours et exercices (positions, refus d'un format non reconnu ou sans fichier) |
 
 Ils ne remplacent pas la phase de tests prévue ensuite : il n'y a pas encore de tests dans le
 navigateur ou sur mobile, pas de tests de charge, et le code généré n'a pas été relu en détail.
@@ -213,32 +213,66 @@ valeurs échappées par Blade.
 
 ## Routes principales
 
-| Méthode     | Adresse                                       | Action                                   | Accès                   |
-| ----------- | --------------------------------------------- | ---------------------------------------- | ----------------------- |
-| GET         | `/`                                           | Accueil (workout du jour si connecté)    | Public                  |
-| GET         | `/workouts-publics?q=`                        | Workouts publics avec recherche          | Public                  |
-| GET         | `/recits`                                     | Récits                                   | Public                  |
-| POST        | `/langue`                                     | Changer la langue (fr / en)              | Public                  |
-| GET / POST  | `/inscription`, `/connexion`                  | Inscription (reCAPTCHA), connexion       | Non connecté            |
-| POST        | `/deconnexion`                                | Déconnexion                              | Connecté                |
-| resource    | `/workout-splits`                             | CRUD des workouts (détail : policy view) | Connecté / propriétaire |
-| PATCH       | `/workout-splits/{id}/activer`                | Définir comme actif                      | Propriétaire            |
-| POST/DELETE | `/workout-splits/{id}/programme/importer`, `/workout-splits/{id}/programme` | Importer le programme JSON, retirer le fichier | Propriétaire |
-| POST        | `/workout-splits/{id}/copier`                 | Copier dans mes workouts                 | Connecté (policy copy)  |
-| POST/DELETE | `/workout-splits/{id}/sauvegarde`             | Sauvegarder / retirer                    | Connecté (policy save)  |
-| GET         | `/sauvegardes`                                | Mes workouts sauvegardés                 | Connecté                |
-| resource    | `/workout-splits/{id}/days`, `/days/{id}`     | CRUD des jours (+ `/deplacer`)           | Propriétaire            |
-| resource    | `/days/{id}/exercises`, `/exercises/{id}`     | CRUD des exercices (+ `/deplacer`)       | Propriétaire            |
-| GET         | `/seance/{id}?jour=`                          | Séance du jour                           | Propriétaire            |
-| POST        | `/exercises/{id}/series`, `/seance/{id}/terminer` | Enregistrer une série, terminer       | Propriétaire            |
-| DELETE      | `/series/{id}`                                | Supprimer une série                      | Auteur de la série      |
-| GET         | `/historique`, `/progression/{exercice}`      | Historique et progression                | Connecté / propriétaire |
-| GET         | `/recherche/workouts?q=`                      | Recherche JSON dans mes workouts         | Connecté                |
-| GET/PATCH/PUT/DELETE | `/compte`, `/compte/mot-de-passe`    | Mon compte                               | Connecté                |
-| resource    | `/administration/comptes`                     | CRUD des comptes                         | Responsable             |
-| GET / POST  | `/administration/comptes/{id}/workouts`       | Créer un workout pour un compte          | Responsable             |
+| Méthode              | Adresse                                                                     | Action                                         | Accès                   |
+| -------------------- | --------------------------------------------------------------------------- | ---------------------------------------------- | ----------------------- |
+| GET                  | `/`                                                                         | Accueil (workout du jour si connecté)          | Public                  |
+| GET                  | `/workouts-publics?q=`                                                      | Workouts publics avec recherche                | Public                  |
+| GET                  | `/recits`                                                                   | Récits                                         | Public                  |
+| POST                 | `/langue`                                                                   | Changer la langue (fr / en)                    | Public                  |
+| GET / POST           | `/inscription`, `/connexion`                                                | Inscription (reCAPTCHA), connexion             | Non connecté            |
+| POST                 | `/deconnexion`                                                              | Déconnexion                                    | Connecté                |
+| resource             | `/workout-splits`                                                           | CRUD des workouts (détail : policy view)       | Connecté / propriétaire |
+| PATCH                | `/workout-splits/{id}/activer`                                              | Définir comme actif                            | Propriétaire            |
+| POST/DELETE          | `/workout-splits/{id}/programme/importer`, `/workout-splits/{id}/programme` | Importer le programme JSON, retirer le fichier | Propriétaire            |
+| POST                 | `/workout-splits/{id}/copier`                                               | Copier dans mes workouts                       | Connecté (policy copy)  |
+| POST/DELETE          | `/workout-splits/{id}/sauvegarde`                                           | Sauvegarder / retirer                          | Connecté (policy save)  |
+| GET                  | `/sauvegardes`                                                              | Mes workouts sauvegardés                       | Connecté                |
+| resource             | `/workout-splits/{id}/days`, `/days/{id}`                                   | CRUD des jours (+ `/deplacer`)                 | Propriétaire            |
+| resource             | `/days/{id}/exercises`, `/exercises/{id}`                                   | CRUD des exercices (+ `/deplacer`)             | Propriétaire            |
+| GET                  | `/seance/{id}?jour=`                                                        | Séance du jour                                 | Propriétaire            |
+| POST                 | `/exercises/{id}/series`, `/seance/{id}/terminer`                           | Enregistrer une série, terminer                | Propriétaire            |
+| DELETE               | `/series/{id}`                                                              | Supprimer une série                            | Auteur de la série      |
+| GET                  | `/historique`, `/progression/{exercice}`                                    | Historique et progression                      | Connecté / propriétaire |
+| GET                  | `/recherche/workouts?q=`                                                    | Recherche JSON dans mes workouts               | Connecté                |
+| GET/PATCH/PUT/DELETE | `/compte`, `/compte/mot-de-passe`                                           | Mon compte                                     | Connecté                |
+| resource             | `/administration/comptes`                                                   | CRUD des comptes                               | Responsable             |
+| GET / POST           | `/administration/comptes/{id}/workouts`                                     | Créer un workout pour un compte                | Responsable             |
 
 Vérifier la liste réelle : `docker compose exec app php artisan route:list --except-vendor`
+
+## API
+
+Toutes les requêtes envoient `Accept: application/json`.
+Les écritures exigent `Authorization: Bearer <jeton>`.
+
+| Méthode et chemin                    | Paramètres                                       | Accès                           | Réponses                         |
+| ------------------------------------ | ------------------------------------------------ | ------------------------------- | -------------------------------- |
+| `POST /api/login`                    | `email`, `password`                              | Public (6 essais/min)           | 200 + `token`, 422               |
+| `POST /api/logout`                   | aucun                                            | Jeton                           | 204, 401                         |
+| `GET /api/workout-splits`            | `page` facultatif                                | Public, workouts publics        | 200 avec `data`, `links`, `meta` |
+| `GET /api/workout-splits/{id}`       | id dans l'URL                                    | Public, workout public          | 200, 404                         |
+| `POST /api/workout-splits`           | `name`; `description`, `is_public` facultatifs   | Jeton + permission de création  | 201, 401, 403, 422, 429          |
+| `PUT/PATCH /api/workout-splits/{id}` | `name`, `description`, `is_public` (au moins un) | Jeton + propriétaire ou manager | 200, 401, 403, 404, 422          |
+| `DELETE /api/workout-splits/{id}`    | aucun                                            | Jeton + propriétaire ou manager | 204, 401, 403, 404               |
+
+Le propriétaire est toujours le compte du jeton : un `user_id` envoyé est ignoré.
+Un workout privé répond 404 dans l'API publique.
+
+### Exemple de réponse (`GET /api/workout-splits/15`)
+
+```json
+{
+    "data": {
+        "id": 15,
+        "name": "Test",
+        "description": null,
+        "created_at": "2026-11-12T18:42:14.000000Z",
+        "author": { "id": 2, "name": "Responsable" }
+    }
+}
+```
+
+La collection Postman se trouve dans `testpostman/`.
 
 ## Crédits
 
